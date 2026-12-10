@@ -48,7 +48,7 @@ files=$( {
   echo index.html
   echo manifest.webmanifest
   find css js assets -type f \
-    ! -name '*.md' ! -name '.DS_Store' ! -name 'Thumbs.db' ! -name 'desktop.ini' ! -name '~$*'
+    ! -path 'js/tests/*' ! -name '*.md' ! -name '.DS_Store' ! -name 'Thumbs.db' ! -name 'desktop.ini' ! -name '~$*'
 } | sort -u )
 
 spaced=$(printf '%s\n' "$files" | grep ' ' || true)

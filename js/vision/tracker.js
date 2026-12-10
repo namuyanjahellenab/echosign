@@ -12,7 +12,7 @@
 //   loading {progress 0..1}  ready  denied  no-camera  busy  unsupported  error {message}
 //
 // Each frame passed to onFrame(frame):
-//   { t, hands: { left, right }, pose, framing }
+//   { t, aspect, hands: { left, right }, pose, framing }   (aspect = video width / height)
 //   left/right: the signer's own left/right hand (not screen side), or null:
 //               { points: [{x,y,z}×21] (image coords 0..1), score }
 //   pose: { nose, leftShoulder, rightShoulder, leftElbow, rightElbow, leftWrist, rightWrist,
@@ -314,7 +314,8 @@ export class Tracker {
     const pose = readPose(poseRes);
     const hands = readHands(handRes, pose);
     const framing = this.framing(pose, hands, now);
-    const frame = { t: now, hands, pose, framing };
+    const aspect = (this.video.videoWidth || VISION.width) / (this.video.videoHeight || VISION.height);
+    const frame = { t: now, aspect, hands, pose, framing };
     this.draw(frame);
     this.onFrame(frame);
   };
