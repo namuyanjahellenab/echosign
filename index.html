@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EchoSign</title>
+  <meta name="description" content="EchoSign helps Deaf people who use Ugandan Sign Language talk with staff.">
+  <meta name="theme-color" content="#1F2627">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/logo/echosign-mark.png">
+  <link rel="preload" href="./assets/fonts/lexend-deca-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/lexend-deca-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+
+  <!-- Splash: shown only while the app's assets load -->
+  <div id="splash" class="splash" role="status">
+    <div class="splash-card">
+      <img id="splash-logo" class="splash-logo" src="./assets/logo/echosign-logo.png" alt="EchoSign Uganda" width="1536" height="512">
+    </div>
+    <p class="visually-hidden">Loading EchoSign…</p>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="EchoSign home">
+        <span class="brand-mark"><img src="./assets/logo/echosign-mark.png" alt="" width="40" height="40"></span>
+        <span class="brand-name">EchoSign</span>
+      </a>
+      <div class="topbar-actions">
+        <span id="net-status" class="pill pill-neutral" aria-live="polite">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="./assets/icons/icons.svg#online"></use></svg>
+          <span class="pill-text">Online</span>
+        </span>
+        <button id="help-btn" class="btn btn-help" type="button">
+          <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#help"></use></svg>
+          <span>HELP</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="urgent-banner" class="urgent-banner" role="alert" hidden>
+      <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#help"></use></svg>
+      <p class="urgent-text"><strong>URGENT:</strong> <span id="urgent-reason">help requested</span></p>
+      <button id="urgent-hide" class="btn btn-on-error" type="button">Hide banner</button>
+    </div>
+
+    <main id="screens" class="screens">
+
+      <!-- Home -->
+      <section class="screen" data-route="home" aria-labelledby="home-title" hidden>
+        <div class="home">
+          <div class="home-main">
+            <div class="hero">
+              <h1 id="home-title" class="t-headline" tabindex="-1">Be understood. Stay connected.</h1>
+              <p class="t-body-lg muted">Conversations, in both directions.</p>
+            </div>
+
+            <fieldset class="pack-picker">
+              <legend class="t-title-md">Choose a service</legend>
+              <div id="pack-list" class="pack-list"></div>
+            </fieldset>
+
+            <button id="start-visit" class="btn btn-primary btn-xl" type="button">
+              <svg class="icon icon-lg" aria-hidden="true"><use id="start-visit-icon" href="./assets/icons/icons.svg#stethoscope"></use></svg>
+              <span id="start-visit-label">Start clinic visit</span>
+            </button>
+          </div>
+
+          <aside class="home-side" aria-labelledby="recent-title">
+            <div class="section-head">
+              <h2 id="recent-title" class="t-title-md">Recent (this visit)</h2>
+            </div>
+            <ol id="recent-list" class="recent-list"></ol>
+            <div id="recent-empty" class="empty-state">
+              <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#clock"></use></svg>
+              <p class="t-body-md">Nothing signed yet in this visit.</p>
+              <p class="t-label-sm muted">Phrases appear here once they are signed. They are erased when the visit ends.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Placeholder for screens built in a later phase -->
+      <section class="screen" data-route="not-built" aria-labelledby="not-built-title" hidden>
+        <div class="narrow">
+          <h1 id="not-built-title" class="t-headline-md" tabindex="-1">This screen is not built yet</h1>
+          <p class="t-body-lg muted"><span id="not-built-name">This step</span> comes in a later build step.</p>
+          <a class="btn btn-tonal" href="#home">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
+            <span>Back to home</span>
+          </a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

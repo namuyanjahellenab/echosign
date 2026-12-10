@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EchoSign — Patient typing board</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7CCBC5',
+        'on-primary': '#0A201F',
+        'primary-container': '#1C3F3D',
+        'on-primary-container': '#B9ECE7',
+        'surface': '#1F2627',
+        'on-surface': '#F2F5F5',
+        'surface-container': '#273032',
+        'surface-container-high': '#313C3E',
+        'on-surface-variant': '#B8C4C4',
+        'outline': '#4A585A',
+        'outline-variant': '#354042',
+        'error': '#E5484D',
+        'on-error': '#1A0506',
+        'error-container': '#4C171A',
+        'on-error-container': '#FFDAD6',
+        'success': '#30A46C',
+        'on-success': '#052113',
+        'success-container': '#143B28',
+        'on-success-container': '#A8F0CA',
+        'logo-navy': '#0B2F6B',
+        'logo-yellow': '#F4B400',
+        'logo-card': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Lexend Deca"', 'sans-serif'],
+        'headline': ['"Lexend Deca"', 'sans-serif'],
+        'title': ['"Lexend Deca"', 'sans-serif'],
+        'body': ['"Lexend Deca"', 'sans-serif'],
+        'label': ['"Lexend Deca"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] flex justify-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="w-full max-w-[390px] min-h-[884px] flex flex-col justify-between p-page-margin gap-gutter-sm" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top: avatar thumbnail + Replay + question -->
+    <header class="rounded-lg bg-surface-container border border-outline-variant p-gutter-sm flex items-center gap-gutter-md">
+      <div class="w-16 h-16 rounded-md overflow-hidden bg-surface-container-high shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgD7VxA6oO0aApfUkfyJrvZn4sfjtG55b1AT4PHu0dmmGZ0QGtPkzNeWr0HvQbqGaLqyFCLBYeX8AJ1qnsp6DNentWGD3ROfrsxEh8HsX5cB0ZGJ5v_9H-wOm5PJ-sLVdKgAdZGYT1hX09fDqDyqTq7jDzfSUSy3XNvBWy8Xc2u1Cocux2k6XyI_XDmzgq6Z_LgOEoM926HKAjNEVuke2uVOSpLuX-yqyTaEbRkGqDClyf-GaFhiTFwsm4zLqd" alt="Avatar signing Where is the pain" class="w-full h-full object-cover object-top">
+      </div>
+      <div class="flex-1 flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Where is the pain?</h1>
+        <button type="button" class="self-start min-h-[36px] px-gutter-sm rounded-full bg-surface-container-high text-primary inline-flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">replay</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Replay</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Big text box -->
+    <section class="flex flex-col gap-gutter-xs">
+      <label for="patient-type-box" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Type your answer</label>
+      <textarea id="patient-type-box" rows="2" placeholder="Type your answer" class="w-full rounded-lg bg-surface-container border-2 border-primary text-on-surface font-headline text-headline-md p-gutter-md focus:ring-1 focus:ring-primary">Chest</textarea>
+    </section>
+
+    <!-- Quick-answer buttons -->
+    <div class="grid grid-cols-3 gap-gutter-xs">
+      <button type="button" class="min-h-[48px] rounded-md bg-success-container text-on-success-container font-label">
+        <span data-design-text-token="label-lg" class="text-label-lg">YES</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-md bg-surface-container border border-outline text-on-surface font-label">
+        <span data-design-text-token="label-lg" class="text-label-lg">NO</span>
+      </button>
+      <button type="button" class="min-h-[48px] rounded-md bg-surface-container border border-outline text-on-surface font-label">
+        <span data-design-text-token="label-md" class="text-label-md">I don&#39;t know</span>
+      </button>
+    </div>
+
+    <!-- Word suggestions -->
+    <div class="flex items-center gap-gutter-xs overflow-x-auto py-gutter-xs" aria-label="Word suggestions">
+      <button type="button" class="shrink-0 min-h-[44px] px-gutter-md rounded-full bg-primary-container text-on-primary-container">
+        <span data-design-text-token="label-md" class="font-label text-label-md">stomach</span>
+      </button>
+      <button type="button" class="shrink-0 min-h-[44px] px-gutter-md rounded-full bg-primary-container text-on-primary-container">
+        <span data-design-text-token="label-md" class="font-label text-label-md">head</span>
+      </button>
+      <button type="button" class="shrink-0 min-h-[44px] px-gutter-md rounded-full bg-primary-container text-on-primary-container">
+        <span data-design-text-token="label-md" class="font-label text-label-md">chest</span>
+      </button>
+      <button type="button" class="shrink-0 min-h-[44px] px-gutter-md rounded-full bg-primary-container text-on-primary-container">
+        <span data-design-text-token="label-md" class="font-label text-label-md">since yesterday</span>
+      </button>
+    </div>
+
+    <!-- High-contrast on-screen keyboard -->
+    <section class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xs flex flex-col gap-gutter-xs" aria-label="On-screen keyboard">
+      <!-- Numbers row -->
+      <div class="grid grid-cols-10 gap-1">
+        <button type="button" class="min-h-[44px] rounded-sm bg-surface-container-high text-on-surface font-label text-label-md">1</button>
+        <button type="button" class="min-h-[44px] rounded-sm bg-surface-container-high text-on-surface font-label text-label-md">2</button>
+        <button type="button" class="min-h-[44px] rounded-sm bg-surface-container-high text-on-surface font-label text-label-md">3</button>
+        <button type="button" class="min-h-[44px] rounded-sm bg-surface-container-high text-on-surface font-label text-label-md">4</button>
+        <button type="button" class="min-h-[44px] rounded-sm bg-surface-container-high text-on-surface font-label text-label-md">5</button>
+        <button type="button" class="min-h-[44px] rounded-sm bg-surface-container-high text-on-surface font-label text-label-md">6</button>
+        <button type="button" class="min-h-[44px] rounded-sm bg-surface-container-high text-on-surface font-label text-label-md">7</button>
+        <button type="button" class="min-h-[44px] rounded-sm bg-surface-container-high text-on-surface font-label text-label-md">8</button>
+        <button type="button" class="min-h-[44px] rounded-sm bg-surface-container-high text-on-surface font-label text-label-md">9</button>
+        <button type="button" class="min-h-[44px] rounded-sm bg-surface-container-high text-on-surface font-label text-label-md">0</button>
+      </div>
+      <!-- QWERTY Row 1 -->
+      <div class="grid grid-cols-10 gap-1">
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">Q</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">W</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">E</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">R</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">T</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">Y</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">U</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">I</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">O</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">P</button>
+      </div>
+      <!-- QWERTY Row 2 -->
+      <div class="grid grid-cols-9 gap-1 px-gutter-sm">
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">A</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">S</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">D</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">F</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">G</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">H</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">J</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">K</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">L</button>
+      </div>
+      <!-- QWERTY Row 3 + Backspace -->
+      <div class="grid grid-cols-9 gap-1">
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">Z</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">X</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">C</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">V</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">B</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">N</button>
+        <button type="button" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-title text-title-md">M</button>
+        <button type="button" aria-label="Space" class="min-h-[48px] rounded-sm bg-surface-container-high text-on-surface font-label text-label-sm">_</button>
+        <button type="button" aria-label="Backspace" class="min-h-[48px] rounded-sm bg-outline-variant text-on-surface inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">backspace</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Bottom Send to nurse + fallback links -->
+    <footer class="flex flex-col gap-gutter-xs pb-gutter-xs">
+      <button type="button" class="w-full min-h-14 rounded-md bg-primary text-on-primary font-label inline-flex items-center justify-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">send</span>
+        <span data-design-text-token="label-lg" class="text-label-lg">Send to nurse</span>
+      </button>
+      <div class="flex items-center justify-center gap-gutter-lg">
+        <a href="#sign" class="min-h-[40px] inline-flex items-center text-primary">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Sign instead</span>
+        </a>
+        <a href="#picture-board" class="min-h-[40px] inline-flex items-center text-primary">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Picture board</span>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

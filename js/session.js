@@ -1,0 +1,105 @@
+// In-memory visit session.
+//
+// PRIVACY: everything about the person being served lives only in the one
+// `session` object below. It is never written to localStorage, IndexedDB,
+// cookies, the console or any server. wipe() drops it.
+
+const IDLE_LIMIT_MS = 10 * 60 * 1000;   // wipe after 10 minutes without activity
+const WARN_AT_MS = 9.5 * 60 * 1000;     // warn 30 seconds before
+
+let session = null;
+const listeners = new Set();
+let warnTimer = 0;
+let expireTimer = 0;
+let idleHandlers = { onWarn() {}, onExpire() {} };
+
+function blank(packId) {
+  return {
+    packId: packId || null,
+    startedAt: Date.now(),
+    recent: [],    // [{ text, at }] phrases signed in this visit
+    answers: {},   // filled in later phases
+    urgent: [],    // [{ reason, at }]
+  };
+}
+
+function emit() {
+  for (const fn of listeners) fn(session);
+}
+
+function clearTimers() {
+  clearTimeout(warnTimer);
+  clearTimeout(expireTimer);
+  warnTimer = expireTimer = 0;
+}
+
+/** The live session, or null when there is none. Do not keep a reference to it. */
+export function current() {
+  return session;
+}
+
+/**
+ * Begin (or continue) a visit for a pack. A session that is already running
+ * for the same pack, or one with no pack yet (e.g. HELP pressed on Home),
+ * is continued; a session for a different pack is wiped first.
+ */
+export function begin(packId) {
+  if (session && session.packId && session.packId !== packId) wipe();
+  if (!session) session = blank(packId);
+  session.packId = packId;
+  touch();
+  emit();
+  return session;
+}
+
+function ensure() {
+  if (!session) session = blank(null);
+  return session;
+}
+
+export function addRecent(text) {
+  ensure().recent.unshift({ text, at: Date.now() });
+  touch();
+  emit();
+}
+
+export function flagUrgent(reason) {
+  const s = ensure();
+  s.urgent.push({ reason, at: Date.now() });
+  touch();
+  emit();
+}
+
+/** Erase everything from this visit. */
+export function wipe() {
+  clearTimers();
+  if (session) {
+    // Drop the contents too, in case anything still holds the old object.
+    session.recent.length = 0;
+    session.urgent.length = 0;
+    for (const k of Object.keys(session.answers)) delete session.answers[k];
+  }
+  session = null;
+  emit();
+}
+
+/** Call on any user activity. Restarts the inactivity countdown while a session exists. */
+export function touch() {
+  if (!session) return;
+  clearTimers();
+  warnTimer = setTimeout(() => idleHandlers.onWarn(IDLE_LIMIT_MS - WARN_AT_MS), WARN_AT_MS);
+  expireTimer = setTimeout(() => {
+    wipe();
+    idleHandlers.onExpire();
+  }, IDLE_LIMIT_MS);
+}
+
+export function setIdleHandlers(handlers) {
+  idleHandlers = { ...idleHandlers, ...handlers };
+}
+
+/** Subscribe to changes. Returns an unsubscribe function. */
+export function subscribe(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}

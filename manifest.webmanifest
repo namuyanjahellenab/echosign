@@ -1,0 +1,13 @@
+{
+  "name": "EchoSign",
+  "short_name": "EchoSign",
+  "description": "Conversations between Deaf USL signers and staff, in both directions.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1F2627",
+  "theme_color": "#1F2627",
+  "icons": [
+    { "src": "./assets/logo/echosign-mark.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }
+  ]
+}

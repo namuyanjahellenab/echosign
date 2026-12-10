@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EchoSign — Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7CCBC5',
+        'on-primary': '#0A201F',
+        'primary-container': '#1C3F3D',
+        'on-primary-container': '#B9ECE7',
+        'surface': '#1F2627',
+        'on-surface': '#F2F5F5',
+        'surface-container': '#273032',
+        'surface-container-high': '#313C3E',
+        'on-surface-variant': '#B8C4C4',
+        'outline': '#4A585A',
+        'outline-variant': '#354042',
+        'error': '#E5484D',
+        'on-error': '#1A0506',
+        'error-container': '#4C171A',
+        'on-error-container': '#FFDAD6',
+        'success': '#30A46C',
+        'on-success': '#052113',
+        'success-container': '#143B28',
+        'on-success-container': '#A8F0CA',
+        'logo-navy': '#0B2F6B',
+        'logo-yellow': '#F4B400',
+        'logo-card': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Lexend Deca"', 'sans-serif'],
+        'headline': ['"Lexend Deca"', 'sans-serif'],
+        'title': ['"Lexend Deca"', 'sans-serif'],
+        'body': ['"Lexend Deca"', 'sans-serif'],
+        'label': ['"Lexend Deca"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] flex justify-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="w-full max-w-[390px] min-h-[884px] flex flex-col justify-between relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Header -->
+    <header class="flex items-center justify-between px-page-margin pt-gutter-md pb-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-sm bg-logo-card flex items-center justify-center shrink-0">
+          <svg width="28" height="28" viewBox="0 0 112 112" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M16 32V20C16 17.7909 17.7909 16 20 16H32" stroke="#0B2F6B" stroke-width="7" stroke-linecap="round"></path>
+            <path d="M80 16H92C94.2091 16 96 17.7909 96 20V32" stroke="#0B2F6B" stroke-width="7" stroke-linecap="round"></path>
+            <path d="M96 80V92C96 94.2091 94.2091 96 92 96H80" stroke="#0B2F6B" stroke-width="7" stroke-linecap="round"></path>
+            <path d="M32 96H20C17.7909 96 16 94.2091 16 92V80" stroke="#0B2F6B" stroke-width="7" stroke-linecap="round"></path>
+            <path d="M68 38C74.5 41.5 79 48.5 79 56.5" stroke="#F4B400" stroke-width="6" stroke-linecap="round"></path>
+            <path d="M40 76V52C40 49.8 41.8 48 44 48C46.2 48 48 49.8 48 52V62V43C48 40.8 49.8 39 52 39C54.2 39 56 40.8 56 43V60V46C56 43.8 57.8 42 60 42C62.2 42 64 43.8 64 46V64L67.5 60.5C69.1 58.9 71.7 58.9 73.2 60.5C74.8 62.1 74.8 64.7 73.2 66.2L62.5 78.2C60.2 80.7 57 82 53.6 82H46C42.7 82 40 79.3 40 76Z" fill="#0B2F6B"></path>
+          </svg>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">EchoSign</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span class="min-h-[32px] px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container inline-flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">offline_pin</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Works offline</span>
+        </span>
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Settings" class="w-12 h-12 rounded-full bg-surface-container border border-outline-variant text-on-surface inline-flex items-center justify-center hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="flex-1 flex flex-col gap-gutter-md px-page-margin pb-28">
+      <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface text-balance">Be understood. Stay connected.</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Conversations, in both directions.</p>
+      </div>
+
+      <!-- Card 1: Sign to words -->
+      <!-- COMPONENT: card-interactive -->
+      <a href="#sign-to-words" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="w-full rounded-xl bg-primary text-on-primary p-gutter-lg flex items-center justify-between gap-gutter-md transition-opacity duration-state-change hover:opacity-95">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-primary">SIGN TO WORDS</span>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary">Patient signs</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary">The camera turns signs into words</p>
+        </div>
+        <div class="w-14 h-14 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[30px]" aria-hidden="true">videocam</span>
+        </div>
+      </a>
+
+      <!-- Card 2: Words to sign -->
+      <!-- COMPONENT: card-interactive-2 -->
+      <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="w-full rounded-xl bg-surface-container border border-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md transition-colors duration-state-change hover:bg-surface-container-high cursor-pointer">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">WORDS TO SIGN</span>
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Let the avatar sign</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Type or speak → Ugandan Sign Language</p>
+        </div>
+        <span class="w-12 h-12 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_forward</span>
+        </span>
+      </div>
+
+      <!-- Primary button: Start clinic visit -->
+      <!-- COMPONENT: button-with-icon -->
+      <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full min-h-[56px] px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label inline-flex items-center justify-center gap-gutter-sm transition-opacity duration-state-change hover:opacity-95">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">stethoscope</span>
+        <span data-design-text-token="label-lg" class="text-label-lg">Start clinic visit</span>
+      </button>
+
+      <!-- Quick tiles -->
+      <div class="grid grid-cols-2 gap-gutter-md">
+        <button type="button" class="min-h-[88px] rounded-md bg-surface-container border border-outline-variant p-gutter-md flex flex-col items-start justify-between text-left hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">bookmarks</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Phrasebook</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Saved phrases</span>
+          </div>
+        </button>
+        <button type="button" class="min-h-[88px] rounded-md bg-surface-container border border-outline-variant p-gutter-md flex flex-col items-start justify-between text-left hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">menu_book</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Quick guide</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Tips for best results</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Recent (this visit) -->
+      <section class="flex flex-col gap-gutter-sm pt-gutter-xs">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Recent (this visit)</h2>
+          <a href="#view-all" class="min-h-[48px] inline-flex items-center text-primary">
+            <span data-design-text-token="label-md" class="font-label text-label-md">View all</span>
+          </a>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <button type="button" class="w-full min-h-[56px] rounded-md bg-surface-container border border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between text-left hover:bg-surface-container-high">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Hello, where does it hurt?</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">7:24 PM</span>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </button>
+          <button type="button" class="w-full min-h-[56px] rounded-md bg-surface-container border border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between text-left hover:bg-surface-container-high">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Please sit down</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">7:20 PM</span>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating red HELP button -->
+    <button type="button" class="fixed bottom-24 right-gutter-md z-20 min-h-[56px] px-gutter-lg rounded-full bg-error text-on-error shadow-lg inline-flex items-center gap-gutter-xs hover:opacity-95" aria-label="Urgent HELP">
+      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">emergency</span>
+      <span data-design-text-token="label-lg" class="font-label text-label-lg">HELP</span>
+    </button>
+
+    <!-- Bottom navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface-container border-t border-outline-variant px-gutter-sm py-gutter-xs grid grid-cols-4 z-10">
+      <a href="#home" aria-current="page" class="min-h-[56px] flex flex-col items-center justify-center gap-gutter-xs text-primary">
+        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="#translate" class="min-h-[56px] flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">sign_language</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Translate</span>
+      </a>
+      <a href="#phrasebook" class="min-h-[56px] flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">bookmarks</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Phrasebook</span>
+      </a>
+      <a href="#settings" class="min-h-[56px] flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

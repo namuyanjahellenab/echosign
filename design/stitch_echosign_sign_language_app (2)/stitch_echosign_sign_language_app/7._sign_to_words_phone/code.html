@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EchoSign — Patient signs</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7CCBC5',
+        'on-primary': '#0A201F',
+        'primary-container': '#1C3F3D',
+        'on-primary-container': '#B9ECE7',
+        'surface': '#1F2627',
+        'on-surface': '#F2F5F5',
+        'surface-container': '#273032',
+        'surface-container-high': '#313C3E',
+        'on-surface-variant': '#B8C4C4',
+        'outline': '#4A585A',
+        'outline-variant': '#354042',
+        'error': '#E5484D',
+        'on-error': '#1A0506',
+        'error-container': '#4C171A',
+        'on-error-container': '#FFDAD6',
+        'success': '#30A46C',
+        'on-success': '#052113',
+        'success-container': '#143B28',
+        'on-success-container': '#A8F0CA',
+        'logo-navy': '#0B2F6B',
+        'logo-yellow': '#F4B400',
+        'logo-card': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Lexend Deca"', 'sans-serif'],
+        'headline': ['"Lexend Deca"', 'sans-serif'],
+        'title': ['"Lexend Deca"', 'sans-serif'],
+        'body': ['"Lexend Deca"', 'sans-serif'],
+        'label': ['"Lexend Deca"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] flex justify-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="w-full max-w-[390px] min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top bar -->
+    <header class="flex items-center justify-between px-page-margin pt-gutter-md pb-gutter-sm border-b border-outline-variant">
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Back" class="w-12 h-12 rounded-full bg-surface-container text-on-surface inline-flex items-center justify-center hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Patient signs</h1>
+      </div>
+      <button type="button" class="min-h-[48px] px-gutter-md rounded-full text-on-surface-variant hover:text-on-surface">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Leave</span>
+      </button>
+    </header>
+
+    <main class="flex-1 flex flex-col gap-gutter-md p-page-margin">
+      <!-- Upright Camera View with Green Outline & Teal Skeleton -->
+      <section class="relative rounded-xl overflow-hidden bg-surface-container border border-outline-variant h-64">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCfEQtG2NH0XjtYTNvYoBRFeR-vegcZoZKp_0JsxnMZ1zkexZFn3xhMSdNDkv__sH7gWc3EGLxNvtTEsatoO5hOmVAmx-R87ND4OkiKHHFZkWRqyrhnR4m7tkFM4jCrdnp5QUsOB9V8rvlI_nJ5cirohB9OHY-PNzts7E8OOm7Ii4etM1xhmS3GeqI_S-D1OwCqHnORgq5rDSdZrpUQk0_TfnMlqCVQHScmfp3IC8HDV2H-Wn2tgYO_M8wYdCz3xAM" alt="Upright camera feed of patient signing pain" class="w-full h-full object-cover object-top">
+        <!-- Dashed green body framing outline + light teal hand/arm skeleton -->
+        <svg viewBox="0 0 360 256" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+          <path d="M95 250 V165 C95 130 125 110 150 105 C140 92 140 60 155 44 C168 30 192 30 205 44 C220 60 220 92 210 105 C235 110 265 130 265 165 V250" fill="none" stroke="#30A46C" stroke-width="3" stroke-dasharray="8 6"></path>
+          <!-- Teal skeleton overlay on arms and hands -->
+          <polyline points="122,195 135,155 155,138" fill="none" stroke="#7CCBC5" stroke-width="3" stroke-linecap="round"></polyline>
+          <polyline points="238,195 225,155 205,138" fill="none" stroke="#7CCBC5" stroke-width="3" stroke-linecap="round"></polyline>
+          <circle cx="155" cy="138" r="5" fill="#7CCBC5"></circle>
+          <circle cx="205" cy="138" r="5" fill="#7CCBC5"></circle>
+          <circle cx="135" cy="155" r="4" fill="#7CCBC5"></circle>
+          <circle cx="225" cy="155" r="4" fill="#7CCBC5"></circle>
+        </svg>
+
+        <!-- Status pill -->
+        <div class="absolute top-gutter-sm left-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-surface text-on-surface border border-outline-variant inline-flex items-center gap-gutter-xs">
+          <span class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Watching…</span>
+        </div>
+
+        <!-- Hint chip -->
+        <div class="absolute top-gutter-sm right-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container inline-flex items-center gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Good light ✓</span>
+        </div>
+      </section>
+
+      <!-- Result Card -->
+      <section class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Patient signed</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">82%</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-gutter-md">
+          <p data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface tracking-wide">PAIN</p>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" class="min-h-[48px] px-gutter-md rounded-full bg-surface-container-high border border-outline text-on-surface hover:bg-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md">HEAD</span>
+            </button>
+            <button type="button" class="min-h-[48px] px-gutter-md rounded-full bg-surface-container-high border border-outline text-on-surface hover:bg-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md">STOMACH</span>
+            </button>
+          </div>
+        </div>
+        <!-- Confidence bar -->
+        <div class="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden" role="progressbar" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100" aria-label="Sign confidence 82 percent">
+          <div class="h-full w-4/5 rounded-full bg-primary"></div>
+        </div>
+      </section>
+
+      <!-- YES / NO confirm -->
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <button type="button" class="min-h-[56px] px-gutter-md rounded-md bg-success text-on-success font-label inline-flex items-center justify-center gap-gutter-xs hover:opacity-95">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-lg" class="text-label-lg">YES — correct</span>
+        </button>
+        <button type="button" class="min-h-[56px] px-gutter-md rounded-md bg-surface-container border border-outline text-on-surface font-label inline-flex items-center justify-center gap-gutter-xs hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">refresh</span>
+          <span data-design-text-token="label-lg" class="text-label-lg">NO — try again</span>
+        </button>
+      </div>
+
+      <!-- Secondary labelled buttons -->
+      <div class="grid grid-cols-4 gap-gutter-xs">
+        <button type="button" class="min-h-[60px] rounded-md bg-surface-container border border-outline-variant p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">keyboard</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface text-center leading-tight">Type instead</span>
+        </button>
+        <button type="button" class="min-h-[60px] rounded-md bg-surface-container border border-outline-variant p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">grid_view</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface text-center leading-tight">Picture board</span>
+        </button>
+        <button type="button" class="min-h-[60px] rounded-md bg-surface-container border border-outline-variant p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">volume_up</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface text-center leading-tight">Repeat aloud</span>
+        </button>
+        <button type="button" class="min-h-[60px] rounded-md bg-surface-container border border-outline-variant p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">flip_camera_android</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface text-center leading-tight">Flip camera</span>
+        </button>
+      </div>
+
+      <!-- Conversation log -->
+      <section class="rounded-md bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Conversation</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface"><strong class="text-primary">Nurse:</strong> Hello, where does it hurt?</p>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface"><strong class="text-on-success-container">Patient:</strong> Pain — stomach</p>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

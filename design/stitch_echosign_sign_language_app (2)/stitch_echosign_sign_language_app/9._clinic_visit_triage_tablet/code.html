@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EchoSign — Clinic visit: Triage (Tablet)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7CCBC5',
+        'on-primary': '#0A201F',
+        'primary-container': '#1C3F3D',
+        'on-primary-container': '#B9ECE7',
+        'surface': '#1F2627',
+        'on-surface': '#F2F5F5',
+        'surface-container': '#273032',
+        'surface-container-high': '#313C3E',
+        'on-surface-variant': '#B8C4C4',
+        'outline': '#4A585A',
+        'outline-variant': '#354042',
+        'error': '#E5484D',
+        'on-error': '#1A0506',
+        'error-container': '#4C171A',
+        'on-error-container': '#FFDAD6',
+        'success': '#30A46C',
+        'on-success': '#052113',
+        'success-container': '#143B28',
+        'on-success-container': '#A8F0CA',
+        'logo-navy': '#0B2F6B',
+        'logo-yellow': '#F4B400',
+        'logo-card': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Lexend Deca"', 'sans-serif'],
+        'headline': ['"Lexend Deca"', 'sans-serif'],
+        'title': ['"Lexend Deca"', 'sans-serif'],
+        'body': ['"Lexend Deca"', 'sans-serif'],
+        'label': ['"Lexend Deca"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Top Header -->
+  <header class="px-gutter-lg py-gutter-md bg-surface-container border-b border-outline-variant flex items-center justify-between gap-gutter-lg">
+    <div class="flex items-center gap-gutter-md flex-1">
+      <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface shrink-0 tabular-nums">Triage · 3 of 9 answered</h1>
+      <div class="w-48 h-2.5 rounded-full bg-surface-container-high overflow-hidden" role="progressbar" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100">
+        <div class="h-full w-1/3 rounded-full bg-primary"></div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-gutter-sm">
+      <button type="button" class="min-h-[48px] px-gutter-md rounded-md bg-surface-container-high border border-outline text-on-surface inline-flex items-center gap-gutter-xs hover:bg-outline-variant">
+        <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">swap_horiz</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Show patient ↔ Back to staff</span>
+      </button>
+      <button type="button" class="min-h-[48px] px-gutter-lg rounded-full bg-error text-on-error inline-flex items-center gap-gutter-xs hover:opacity-95">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">emergency</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">HELP</span>
+      </button>
+      <button type="button" class="min-h-[48px] px-gutter-md rounded-md text-on-surface-variant hover:text-on-surface">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Leave</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Two-Pane Landscape Layout -->
+  <main class="flex-1 grid grid-cols-12 gap-gutter-lg p-gutter-lg">
+    <!-- LEFT PANE: Patient side -->
+    <section class="col-span-6 rounded-xl bg-surface-container border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="relative rounded-lg overflow-hidden bg-surface-container-high h-80">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgD7VxA6oO0aApfUkfyJrvZn4sfjtG55b1AT4PHu0dmmGZ0QGtPkzNeWr0HvQbqGaLqyFCLBYeX8AJ1qnsp6DNentWGD3ROfrsxEh8HsX5cB0ZGJ5v_9H-wOm5PJ-sLVdKgAdZGYT1hX09fDqDyqTq7jDzfSUSy3XNvBWy8Xc2u1Cocux2k6XyI_XDmzgq6Z_LgOEoM926HKAjNEVuke2uVOSpLuX-yqyTaEbRkGqDClyf-GaFhiTFwsm4zLqd" alt="3D avatar signing Where is the pain" class="w-full h-full object-cover object-top">
+          <span class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-surface text-on-surface border border-outline-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Patient view</span>
+          </span>
+        </div>
+
+        <!-- Caption chips -->
+        <div class="flex items-center justify-center gap-gutter-sm">
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Where</span>
+          </span>
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-high text-on-surface-variant">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Pain</span>
+          </span>
+        </div>
+
+        <!-- Replay & Slow only -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="min-h-[48px] rounded-md bg-surface-container-high text-on-surface inline-flex items-center justify-center gap-gutter-xs hover:bg-outline-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">replay</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Replay</span>
+          </button>
+          <button type="button" class="min-h-[48px] rounded-md bg-surface-container-high text-on-surface inline-flex items-center justify-center gap-gutter-xs hover:bg-outline-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">slow_motion_video</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Slow</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Patient answer mode segmented switch -->
+      <div class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Patient answers using</span>
+        <div class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-md bg-surface border border-outline-variant">
+          <button type="button" class="min-h-[48px] rounded-sm bg-primary text-on-primary inline-flex items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Sign</span>
+          </button>
+          <button type="button" class="min-h-[48px] rounded-sm text-on-surface inline-flex items-center justify-center gap-gutter-xs hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">keyboard</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Type</span>
+          </button>
+          <button type="button" class="min-h-[48px] rounded-sm text-on-surface inline-flex items-center justify-center gap-gutter-xs hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">grid_view</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Picture board</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: Nurse side -->
+    <section class="col-span-6 flex flex-col justify-between gap-gutter-md">
+      <!-- Urgent Banner -->
+      <div role="alert" class="rounded-md bg-error text-on-error px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">warning</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md">URGENT: Patient reported chest pain</span>
+      </div>
+
+      <!-- Speak button + Next step row -->
+      <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+        <button type="button" class="w-full min-h-14 rounded-md bg-primary-container text-on-primary-container border border-primary inline-flex items-center justify-center gap-gutter-sm hover:opacity-95">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mic</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Tap or hold to speak</span>
+        </button>
+
+        <div class="flex items-center gap-gutter-xs flex-wrap">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant mr-gutter-xs">Next step:</span>
+          <button type="button" class="min-h-[40px] px-gutter-md rounded-full bg-primary text-on-primary">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Nurse speaks</span>
+          </button>
+          <button type="button" class="min-h-[40px] px-gutter-md rounded-full bg-surface-container-high text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Patient signs</span>
+          </button>
+          <button type="button" class="min-h-[40px] px-gutter-md rounded-full bg-surface-container-high text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Picture board</span>
+          </button>
+          <button type="button" class="min-h-[40px] px-gutter-md rounded-full bg-surface-container-high text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Wait</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Questions / Phrases list -->
+      <div class="flex-1 rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm border-b border-outline-variant pb-gutter-xs">
+          <button type="button" class="min-h-[48px] px-gutter-md border-b-2 border-primary text-primary">
+            <span data-design-text-token="title-md" class="font-title text-title-md">Questions</span>
+          </button>
+          <button type="button" class="min-h-[48px] px-gutter-md text-on-surface-variant hover:text-on-surface">
+            <span data-design-text-token="title-md" class="font-title text-title-md">Phrases</span>
+          </button>
+        </div>
+
+        <ul class="flex flex-col gap-gutter-xs">
+          <li class="min-h-[48px] px-gutter-md rounded-sm bg-surface flex items-center justify-between">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Do you have fever?</span>
+            <span class="material-symbols-outlined text-[20px] text-success" aria-label="Answered">check_circle</span>
+          </li>
+          <li class="min-h-[48px] px-gutter-md rounded-sm bg-surface flex items-center justify-between">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">How long?</span>
+            <span class="material-symbols-outlined text-[20px] text-success" aria-label="Answered">check_circle</span>
+          </li>
+          <li class="min-h-[48px] px-gutter-md rounded-sm bg-primary-container border border-primary flex items-center justify-between">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-primary-container">Where is the pain?</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Current</span>
+          </li>
+          <li class="min-h-[48px] px-gutter-md rounded-sm bg-surface flex items-center justify-between">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Any allergies to medicine?</span>
+          </li>
+        </ul>
+
+        <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-xs">
+          <button type="button" class="min-h-[48px] rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Repeat</span>
+          </button>
+          <button type="button" class="min-h-[48px] rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Rephrase</span>
+          </button>
+          <button type="button" class="min-h-[48px] rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Skip</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom actions -->
+      <div class="grid grid-cols-2 gap-gutter-md">
+        <button type="button" class="min-h-[52px] rounded-md bg-surface-container border border-outline text-on-surface inline-flex items-center justify-center gap-gutter-xs hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">support_agent</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Request interpreter</span>
+        </button>
+        <button type="button" class="min-h-[52px] rounded-md bg-primary text-on-primary inline-flex items-center justify-center gap-gutter-xs hover:opacity-95">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Go to summary</span>
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

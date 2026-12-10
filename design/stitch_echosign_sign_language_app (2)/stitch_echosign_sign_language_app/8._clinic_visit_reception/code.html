@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EchoSign — Clinic visit: Reception</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7CCBC5',
+        'on-primary': '#0A201F',
+        'primary-container': '#1C3F3D',
+        'on-primary-container': '#B9ECE7',
+        'surface': '#1F2627',
+        'on-surface': '#F2F5F5',
+        'surface-container': '#273032',
+        'surface-container-high': '#313C3E',
+        'on-surface-variant': '#B8C4C4',
+        'outline': '#4A585A',
+        'outline-variant': '#354042',
+        'error': '#E5484D',
+        'on-error': '#1A0506',
+        'error-container': '#4C171A',
+        'on-error-container': '#FFDAD6',
+        'success': '#30A46C',
+        'on-success': '#052113',
+        'success-container': '#143B28',
+        'on-success-container': '#A8F0CA',
+        'logo-navy': '#0B2F6B',
+        'logo-yellow': '#F4B400',
+        'logo-card': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Lexend Deca"', 'sans-serif'],
+        'headline': ['"Lexend Deca"', 'sans-serif'],
+        'title': ['"Lexend Deca"', 'sans-serif'],
+        'body': ['"Lexend Deca"', 'sans-serif'],
+        'label': ['"Lexend Deca"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] flex justify-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="w-full max-w-[390px] min-h-[884px] flex flex-col justify-between p-page-margin" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-md">
+      <!-- Top header + avatar thumbnail -->
+      <header class="flex items-start justify-between gap-gutter-md pt-gutter-xs">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" aria-label="Back" class="w-12 h-12 rounded-full bg-surface-container text-on-surface inline-flex items-center justify-center hover:bg-surface-container-high">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+            </button>
+            <div>
+              <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Clinic visit</h1>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Reception · Step 3: Sex</span>
+            </div>
+          </div>
+        </div>
+        <div class="w-20 h-20 rounded-lg overflow-hidden bg-surface-container border border-outline-variant shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgD7VxA6oO0aApfUkfyJrvZn4sfjtG55b1AT4PHu0dmmGZ0QGtPkzNeWr0HvQbqGaLqyFCLBYeX8AJ1qnsp6DNentWGD3ROfrsxEh8HsX5cB0ZGJ5v_9H-wOm5PJ-sLVdKgAdZGYT1hX09fDqDyqTq7jDzfSUSy3XNvBWy8Xc2u1Cocux2k6XyI_XDmzgq6Z_LgOEoM926HKAjNEVuke2uVOSpLuX-yqyTaEbRkGqDClyf-GaFhiTFwsm4zLqd" alt="Avatar signing the reception question" class="w-full h-full object-cover object-top">
+        </div>
+      </header>
+
+      <!-- 4-step progress bar -->
+      <div class="grid grid-cols-4 gap-gutter-xs" aria-label="Reception progress">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="h-2 rounded-full bg-success"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Name ✓</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="h-2 rounded-full bg-success"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Age ✓</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="h-2 rounded-full bg-primary"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Sex</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="h-2 rounded-full bg-outline-variant"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Reason</span>
+        </div>
+      </div>
+
+      <!-- Question -->
+      <section class="flex flex-col gap-gutter-md pt-gutter-md">
+        <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface text-balance">Are you female or male?</h2>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <button type="button" class="min-h-[160px] rounded-xl bg-surface-container border border-outline p-gutter-lg flex flex-col items-center justify-center gap-gutter-md hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span class="w-16 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[36px]" aria-hidden="true">female</span>
+            </span>
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Female</span>
+          </button>
+          <button type="button" class="min-h-[160px] rounded-xl bg-surface-container border border-outline p-gutter-lg flex flex-col items-center justify-center gap-gutter-md hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span class="w-16 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[36px]" aria-hidden="true">male</span>
+            </span>
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Male</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Summary chips -->
+      <section class="flex flex-col gap-gutter-xs pt-gutter-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Answers so far</span>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <span class="min-h-[40px] px-gutter-md rounded-full bg-surface-container border border-outline-variant inline-flex items-center">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Name: Grace N.</span>
+          </span>
+          <span class="min-h-[40px] px-gutter-md rounded-full bg-surface-container border border-outline-variant inline-flex items-center">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">Age: 34</span>
+          </span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom disabled CTA -->
+    <footer class="flex flex-col items-center gap-gutter-xs pt-gutter-lg pb-gutter-sm">
+      <!-- COMPONENT: button-primary-disabled -->
+      <button data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="button" disabled class="w-full min-h-14 px-gutter-lg py-gutter-sm rounded-md bg-surface-container-high border border-outline-variant text-on-surface-variant font-label inline-flex items-center justify-center cursor-not-allowed">
+        <span data-design-text-token="label-lg" class="text-label-lg">Go to triage</span>
+      </button>
+      <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Finish all 4 steps</span>
+    </footer>
+  </div>
+
+
+</body></html>

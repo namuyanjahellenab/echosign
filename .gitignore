@@ -1,0 +1,15 @@
+.vscode/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.dist/
+
+# Office lock files
+~$*
+
+# Project documents kept in this folder but not part of the web app
+*.pptx
+*.docx
+*.pdf
+WhatsApp Image *.jpeg

@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EchoSign — Picture board</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7CCBC5',
+        'on-primary': '#0A201F',
+        'primary-container': '#1C3F3D',
+        'on-primary-container': '#B9ECE7',
+        'surface': '#1F2627',
+        'on-surface': '#F2F5F5',
+        'surface-container': '#273032',
+        'surface-container-high': '#313C3E',
+        'on-surface-variant': '#B8C4C4',
+        'outline': '#4A585A',
+        'outline-variant': '#354042',
+        'error': '#E5484D',
+        'on-error': '#1A0506',
+        'error-container': '#4C171A',
+        'on-error-container': '#FFDAD6',
+        'success': '#30A46C',
+        'on-success': '#052113',
+        'success-container': '#143B28',
+        'on-success-container': '#A8F0CA',
+        'logo-navy': '#0B2F6B',
+        'logo-yellow': '#F4B400',
+        'logo-card': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Lexend Deca"', 'sans-serif'],
+        'headline': ['"Lexend Deca"', 'sans-serif'],
+        'title': ['"Lexend Deca"', 'sans-serif'],
+        'body': ['"Lexend Deca"', 'sans-serif'],
+        'label': ['"Lexend Deca"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] flex justify-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="w-full max-w-[390px] min-h-[884px] flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="flex items-center gap-gutter-sm px-page-margin pt-gutter-md pb-gutter-sm border-b border-outline-variant">
+      <button type="button" aria-label="Back" class="w-12 h-12 rounded-full bg-surface-container text-on-surface inline-flex items-center justify-center hover:bg-surface-container-high">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+      </button>
+      <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Tap what you feel</h1>
+    </header>
+
+    <main class="flex-1 flex flex-col gap-gutter-md p-page-margin">
+      <!-- Body outline tap targets -->
+      <section class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex items-center gap-gutter-md">
+        <svg width="88" height="128" viewBox="0 0 88 128" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0" aria-label="Body outline">
+          <circle cx="44" cy="18" r="12" stroke="#7CCBC5" stroke-width="2.5"></circle>
+          <path d="M24 44C24 37.4 29.4 32 36 32H52C58.6 32 64 37.4 64 44V74H56V118H47V78H41V118H32V74H24V44Z" stroke="#7CCBC5" stroke-width="2.5" stroke-linejoin="round"></path>
+        </svg>
+        <div class="flex flex-wrap gap-gutter-xs">
+          <button type="button" class="min-h-[40px] px-gutter-sm rounded-full bg-surface-container-high text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Head</span>
+          </button>
+          <button type="button" class="min-h-[40px] px-gutter-sm rounded-full bg-primary text-on-primary">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Chest</span>
+          </button>
+          <button type="button" class="min-h-[40px] px-gutter-sm rounded-full bg-surface-container-high text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Stomach</span>
+          </button>
+          <button type="button" class="min-h-[40px] px-gutter-sm rounded-full bg-surface-container-high text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Back</span>
+          </button>
+          <button type="button" class="min-h-[40px] px-gutter-sm rounded-full bg-surface-container-high text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Arm</span>
+          </button>
+          <button type="button" class="min-h-[40px] px-gutter-sm rounded-full bg-surface-container-high text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Leg</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Symptom tile grid -->
+      <section class="grid grid-cols-3 gap-gutter-sm">
+        <button type="button" class="min-h-[84px] rounded-md bg-primary-container border-2 border-primary p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px] text-on-primary-container" aria-hidden="true">personal_injury</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container text-center">Pain</span>
+        </button>
+        <button type="button" class="min-h-[84px] rounded-md bg-surface-container border border-outline-variant p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">thermostat</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface text-center">Fever</span>
+        </button>
+        <button type="button" class="min-h-[84px] rounded-md bg-surface-container border border-outline-variant p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">sick</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface text-center">Cough</span>
+        </button>
+        <button type="button" class="min-h-[84px] rounded-md bg-surface-container border border-outline-variant p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">sentiment_very_dissatisfied</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface text-center">Vomit</span>
+        </button>
+        <button type="button" class="min-h-[84px] rounded-md bg-surface-container border border-outline-variant p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">water_drop</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface text-center">Diarrhoea</span>
+        </button>
+        <button type="button" class="min-h-[84px] rounded-md bg-surface-container border border-outline-variant p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">cyclone</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface text-center">Dizzy</span>
+        </button>
+        <button type="button" class="min-h-[84px] rounded-md bg-error-container border-2 border-error p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px] text-on-error-container" aria-hidden="true">bloodtype</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-error-container text-center">Bleeding</span>
+        </button>
+        <button type="button" class="min-h-[84px] rounded-md bg-error-container border-2 border-error p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px] text-on-error-container" aria-hidden="true">pulmonology</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-error-container text-center">Breathing difficulty</span>
+        </button>
+        <button type="button" class="min-h-[84px] rounded-md bg-surface-container border border-outline-variant p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">dermatology</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface text-center">Rash</span>
+        </button>
+        <button type="button" class="min-h-[84px] rounded-md bg-surface-container border border-outline-variant p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">healing</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface text-center">Injury</span>
+        </button>
+        <button type="button" class="min-h-[84px] rounded-md bg-surface-container border border-outline-variant p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">battery_1_bar</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface text-center">Weak</span>
+        </button>
+        <button type="button" class="min-h-[84px] rounded-md bg-surface-container border border-outline-variant p-gutter-xs flex flex-col items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">pregnant_woman</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface text-center">Pregnant</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Selected chips + Done -->
+    <footer class="p-page-margin pt-gutter-sm border-t border-outline-variant bg-surface-container flex flex-col gap-gutter-sm">
+      <div class="flex flex-wrap gap-gutter-xs">
+        <span class="min-h-[40px] pl-gutter-md pr-gutter-sm rounded-full bg-primary-container text-on-primary-container inline-flex items-center gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Chest</span>
+          <button type="button" aria-label="Remove Chest" class="w-7 h-7 rounded-full inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+          </button>
+        </span>
+        <span class="min-h-[40px] pl-gutter-md pr-gutter-sm rounded-full bg-primary-container text-on-primary-container inline-flex items-center gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Pain</span>
+          <button type="button" aria-label="Remove Pain" class="w-7 h-7 rounded-full inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+          </button>
+        </span>
+      </div>
+      <button type="button" class="w-full min-h-[52px] rounded-md bg-primary text-on-primary font-label inline-flex items-center justify-center">
+        <span data-design-text-token="label-lg" class="text-label-lg">Done</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>
