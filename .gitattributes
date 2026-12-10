@@ -2,3 +2,5 @@
 *.sh text eol=lf
 *.wasm binary
 *.task binary
+# Third-party files stay byte-for-byte as downloaded (checksums in vendor/README.md).
+vendor/mediapipe/** -text
