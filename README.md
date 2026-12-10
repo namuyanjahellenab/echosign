@@ -6,7 +6,8 @@ or a hotel, in both directions:
 - **Staff → Deaf person:** staff speak or type. EchoSign plays the matching sign clips,
   recorded by Deaf USL signers, with the English words in large text.
 - **Deaf person → staff:** the person answers with big YES / NO buttons, a picture board
-  (body parts, symptoms, hotel needs) or by typing.
+  (body parts, symptoms, hotel needs), by typing, or — once a model is trained and ready —
+  by **signing** to the camera (always confirmed by the person before it is sent).
 
 There are two guided flows: a **clinic visit** (reception, triage, visit summary) and a
 **hotel stay** (check-in, room and services, checkout, stay summary). A red **HELP** button is
@@ -17,7 +18,10 @@ staff.
 
 ## What it does not do
 
-- It does not recognise signing. There is no camera in this version.
+- It does not guess. Sign recognition is off until a model trained on Deaf volunteers'
+  samples passes the readiness rules (below). Even then every recognised answer is shown back
+  ("Did you sign: YES?") and only sent when the person confirms it. After 2 misses it switches
+  to the picture board or YES / NO buttons.
 - It never invents signs. Every sign is a real clip recorded by a Deaf USL signer. When a
   clip has not been recorded yet, the app says so plainly: *"Sign not recorded yet: PAIN"*,
   and shows the English words instead.
@@ -61,7 +65,8 @@ refresh the list of glosses the packs use.
 ## Works offline
 
 After the first visit online, EchoSign works with no internet: every file it needs, including
-the recorded clips, is stored on the device by a service worker (`sw.js`). The top bar shows
+the recorded clips, the sign tracking and recognition engines (`vendor/`, about 25 MB) and any
+shipped model, is stored on the device by a service worker (`sw.js`). The top bar shows
 **Offline ready** once that is done. In Chrome or Edge, Home also offers **Install EchoSign** so
 it opens like an app.
 
@@ -87,8 +92,37 @@ script may log a connection error while offline; that is Live Server, not EchoSi
   welcome slides were seen, the chosen service, the Settings choices (theme, accent colour,
   high contrast, text size, reduce motion, sign speed, language) and the staff tools PIN as a
   salted SHA-256 hash, never the PIN itself.
+- The camera (Sign answers, camera check, Record signs) never stores or sends video. Patient
+  signing is turned into numbers in memory, used once, and dropped. Only volunteer samples
+  from the Record signs tool are saved, on the staff laptop, under signer codes.
 - The microphone is the one feature that sends data out: speech goes to the browser maker's
   speech service while the mic is on. Use typing when that is not acceptable.
+
+## Sign recognition (staff tools)
+
+Home → **Staff tools** (4-digit PIN) has three tools:
+
+1. **Record signs**: Deaf USL volunteers, who have agreed to help, sign each answer (YES, NO,
+   board items, numbers 0–10) and **NOTHING** (hands resting, scratching: "not a sign").
+   Signers are codes (S01, S02…), never names. Only body and hand positions are saved, as
+   numbers, in this laptop's IndexedDB. **No video or picture is ever stored.** Samples can be
+   replayed as a stick figure, deleted one by one, and exported / imported as
+   `.echosign-samples.json` files to combine laptops.
+2. **Train model**: trains a small network in the browser (TensorFlow.js) and reports, for each
+   sign, how often it read held-out samples correctly (held-out signers when there are 2+),
+   plus which signs get mixed up. The previous model is kept for **Roll back**. Models can be
+   exported, imported, or shipped to every device in `assets/models/usl/`.
+3. **Sign clips**: the checklist of recorded clips.
+
+**Readiness** (all in `js/ml/readiness.js`): a sign is used only with 20+ samples from 2+
+signers and 80%+ held-out accuracy. Recognition is on only when NOTHING is trained and 2+
+answer signs are ready. **Testing mode** allows 1 signer; such answers are labelled "testing".
+
+**For patients**, *Sign* then becomes the first way to answer a question whose answers are
+ready signs. The camera runs only while answering by Sign (it stops when the person picks
+another way to answer or leaves), tracking pauses while sign clips play, the guess is limited to
+the question's possible answers, and staff see "Patient is signing…" and "via sign, 86%".
+Patient signing is never stored.
 
 ## Settings
 
@@ -114,10 +148,17 @@ js/visit.js             clinic and hotel flows, driven by the packs
 js/talk.js              free Talk screen
 js/boards.js            YES/NO, picture board, typing board, number keypad
 js/signs.js             sign clip player
+js/sign-answer.js       patient "Sign" answers (camera, confirm, fall back)
+js/vision/              camera, tracking (MediaPipe), features, sign segmenter, stick figure
+js/ml/                  samples store, model (TensorFlow.js), readiness rules, recognition
+js/screens/             settings, camera check, staff tools, recorder, training
+vendor/                 MediaPipe and TensorFlow.js, pinned (see vendor/README.md)
+assets/models/usl/      optional shipped sign recognition model
 js/packs/*.js           clinic and hotel content (questions, glosses, pictures)
 assets/signs/           recorded sign clips + recorded.json + manifest.json
 sw.js                   offline service worker
 tools/list-assets.sh    rebuilds the offline file list and the recorded-clips list
+tests.html              unit tests (open in a browser; made-up data, nothing stored)
 ```
 
 The `design/` folder holds the original design mockups. The app does not use it.
