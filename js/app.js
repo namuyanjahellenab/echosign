@@ -2,6 +2,7 @@
 import * as session from './session.js';
 import { getPref, setPref } from './prefs.js';
 import { PACKS, getPack } from './packs/index.js';
+import { initWelcome } from './welcome.js';
 
 const ICONS = './assets/icons/icons.svg';
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -224,7 +225,41 @@ session.subscribe((s) => {
   if (!s) bannerHiddenAt = 0;
 });
 
+/* ---------------------------------------------------------------- Welcome and Settings */
+
+const welcome = initWelcome({
+  onFinish() {
+    setPref('welcomeSeen', '1');
+    location.replace('#home'); // replace, so Back does not return to the slides
+  },
+});
+screenEnter.set('welcome', () => welcome.reset());
+
+$('#show-welcome').addEventListener('click', () => {
+  setPref('welcomeSeen', '0');
+  location.hash = '#welcome';
+});
+
 /* ---------------------------------------------------------------- Boot */
+
+const SPLASH_MS = 5000;
+
+/** Resolves after 5 s from page start, or as soon as the person taps / presses a key. */
+function splashTime() {
+  const splash = $('#splash');
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      splash.removeEventListener('pointerdown', done);
+      window.removeEventListener('keydown', done);
+      resolve();
+    };
+    // performance.now() counts from page start, so the wait matches the CSS progress bar.
+    const timer = setTimeout(done, Math.max(0, SPLASH_MS - performance.now()));
+    splash.addEventListener('pointerdown', done);
+    window.addEventListener('keydown', done);
+  });
+}
 
 async function waitForAssets() {
   const logo = $('#splash-logo');
@@ -242,7 +277,10 @@ async function boot() {
   renderUrgent(session.current());
   renderNetStatus();
 
-  await waitForAssets();
+  await Promise.all([waitForAssets(), splashTime()]);
+
+  // First launch: show the welcome slides before Home.
+  if (getPref('welcomeSeen') !== '1') history.replaceState(null, '', '#welcome');
 
   $('#app').hidden = false;
   window.addEventListener('hashchange', showRoute);

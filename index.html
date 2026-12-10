@@ -15,11 +15,13 @@
 </head>
 <body>
 
-  <!-- Splash: shown only while the app's assets load -->
-  <div id="splash" class="splash" role="status">
+  <!-- Splash: stays 5 seconds (and until assets have loaded). A tap or any key skips it. -->
+  <div id="splash" class="splash" role="status" tabindex="-1">
     <div class="splash-card">
       <img id="splash-logo" class="splash-logo" src="./assets/logo/echosign-logo.png" alt="EchoSign Uganda" width="1536" height="512">
+      <div class="splash-progress" aria-hidden="true"><span></span></div>
     </div>
+    <p class="splash-hint t-label-md">Tap to skip</p>
     <p class="visually-hidden">Loading EchoSign…</p>
   </div>
 
@@ -34,6 +36,10 @@
           <svg class="icon icon-sm" aria-hidden="true"><use href="./assets/icons/icons.svg#online"></use></svg>
           <span class="pill-text">Online</span>
         </span>
+        <a class="btn btn-ghost btn-settings" href="#settings">
+          <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#settings"></use></svg>
+          <span>Settings</span>
+        </a>
         <button id="help-btn" class="btn btn-help" type="button">
           <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#help"></use></svg>
           <span>HELP</span>
@@ -48,6 +54,98 @@
     </div>
 
     <main id="screens" class="screens">
+
+      <!-- Welcome: 3 slides, first launch only -->
+      <section class="screen screen-welcome" data-route="welcome" aria-labelledby="welcome-title" hidden>
+        <div class="welcome">
+          <div class="welcome-head">
+            <h1 id="welcome-title" class="welcome-label t-label-lg" tabindex="-1">Welcome</h1>
+            <button id="welcome-skip" class="btn btn-ghost" type="button">Skip</button>
+          </div>
+
+          <div id="welcome-viewport" class="welcome-viewport" aria-roledescription="carousel" aria-label="Welcome to EchoSign">
+            <ol id="welcome-track" class="welcome-track">
+              <li class="slide" aria-roledescription="slide" aria-label="1 of 3">
+                <figure class="slide-figure">
+                  <img src="./assets/pictures/welcome-1.jpg" width="960" height="717" draggable="false"
+                       alt="Illustration of a nurse and a Deaf woman talking across a table, with a tablet showing a person signing">
+                </figure>
+                <div class="slide-text">
+                  <span class="slide-count t-label-md">01 / 03</span>
+                  <h2 class="t-headline">Talk in both directions</h2>
+                  <p class="t-body-lg muted">Staff speak or type. Recorded signs show the question. The patient answers back.</p>
+                </div>
+              </li>
+              <li class="slide" aria-roledescription="slide" aria-label="2 of 3">
+                <figure class="slide-figure">
+                  <img src="./assets/pictures/welcome-2.jpg" width="960" height="717" draggable="false"
+                       alt="Illustration of a woman signing, framed from head to waist in good light">
+                </figure>
+                <div class="slide-text">
+                  <span class="slide-count t-label-md">02 / 03</span>
+                  <h2 class="t-headline">Real signs from Deaf signers</h2>
+                  <p class="t-body-lg muted">Every sign is a video recorded by Deaf USL signers. Answer with YES or NO, pictures or typing.</p>
+                </div>
+              </li>
+              <li class="slide" aria-roledescription="slide" aria-label="3 of 3">
+                <figure class="slide-figure">
+                  <img src="./assets/pictures/welcome-3.jpg" width="960" height="717" draggable="false"
+                       alt="Illustration of a shield with a padlock and a crossed-out Wi-Fi symbol">
+                </figure>
+                <div class="slide-text">
+                  <span class="slide-count t-label-md">03 / 03</span>
+                  <h2 class="t-headline">Private by design</h2>
+                  <p class="t-body-lg muted">Works without internet. Answers stay on this device and are erased at the end of every visit.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="welcome-foot">
+            <div id="welcome-dots" class="welcome-dots" role="group" aria-label="Choose a slide">
+              <button type="button" class="dot" data-slide="0" aria-label="Slide 1 of 3"><span></span></button>
+              <button type="button" class="dot" data-slide="1" aria-label="Slide 2 of 3"><span></span></button>
+              <button type="button" class="dot" data-slide="2" aria-label="Slide 3 of 3"><span></span></button>
+            </div>
+            <p id="welcome-hint" class="welcome-hint t-label-md muted">
+              <span>Swipe or use the arrow keys</span>
+              <svg class="icon icon-sm" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-right"></use></svg>
+            </p>
+            <button id="welcome-next" class="btn btn-primary btn-xl welcome-next" type="button">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="screen" data-route="settings" aria-labelledby="settings-title" hidden>
+        <div class="settings">
+          <h1 id="settings-title" class="t-headline" tabindex="-1">Settings</h1>
+
+          <div class="card settings-row">
+            <div class="settings-row-text">
+              <h2 class="t-title-lg">Welcome screens</h2>
+              <p class="t-body-md muted">See the 3 welcome screens again. They also show the next time EchoSign opens.</p>
+            </div>
+            <button id="show-welcome" class="btn btn-tonal" type="button">
+              <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#replay"></use></svg>
+              <span>Show welcome again</span>
+            </button>
+          </div>
+
+          <div class="card settings-row">
+            <svg class="icon icon-lg success-icon" aria-hidden="true"><use href="./assets/icons/icons.svg#shield"></use></svg>
+            <div class="settings-row-text">
+              <h2 class="t-title-lg">About and privacy</h2>
+              <p class="t-body-md muted">Answers from a visit are kept only in this device's memory. They are erased when the visit ends, or after 10 minutes without use. EchoSign only remembers settings, such as which service you picked.</p>
+            </div>
+          </div>
+
+          <a class="btn btn-tonal" href="#home">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
+            <span>Back to home</span>
+          </a>
+        </div>
+      </section>
 
       <!-- Home -->
       <section class="screen" data-route="home" aria-labelledby="home-title" hidden>
