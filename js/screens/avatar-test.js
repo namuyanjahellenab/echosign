@@ -1,7 +1,7 @@
 // Avatar test (#avatar-test, staff only): checks the avatar model. Shows which bones and
 // expressions it has, and has sliders that move a shoulder, elbow, wrist and finger so staff can
 // see the rig turns the right way. Later steps add the test motion here.
-import { $, el } from '../ui.js';
+import { $, el, icon } from '../ui.js';
 import { restQuaternions, EXPRESSIONS, eulerToQuat } from '../avatar/rig.js';
 
 const DEG = Math.PI / 180;
@@ -46,6 +46,9 @@ export function initAvatarTest() {
 
   function pose() {
     if (stage?.state !== 'ready') return;
+    // One avatar canvas: moving a slider takes it back from the test-motion player.
+    if (player && !$('#avt-player').hidden) closePlayer();
+    stage.attach();
     const q = restQuaternions();
     const s = side();
     // "forward" and "shoulder" both drive the upper arm: combine them.
@@ -90,6 +93,31 @@ export function initAvatarTest() {
     );
   }
 
+  // Test motion: a hand-made wave that checks the player. It is not a sign and only plays here.
+  let player = null;
+  const card = $('#avt-motion-card');
+  card.replaceChildren(
+    el('h2', { className: 't-title-lg', textContent: 'Test motion' }),
+    el('p', { className: 't-body-md muted', textContent: 'A wave made by hand to check playback, blending, Replay and Slow. It is not a USL sign and patients never see it.' }),
+    el('button', { type: 'button', className: 'btn btn-filled', id: 'avt-play-wave' }, [icon('play'), el('span', { textContent: 'Play test wave' })]),
+  );
+  function closePlayer() {
+    player.reset();
+    $('#avt-player').hidden = true;
+    $('#avt-stage').hidden = false;
+  }
+  $('#avt-play-wave').addEventListener('click', async () => {
+    const box = $('#avt-player');
+    if (!player) {
+      const { AvatarPlayer } = await import('../avatar/player.js');
+      player = new AvatarPlayer(box, { test: true, idleText: 'Test motion' });
+    }
+    box.hidden = false;
+    $('#avt-stage').hidden = true;
+    await player.show();
+    player.play({ glosses: ['_TEST_WAVE'], text: 'Test motion, not a sign' });
+  });
+
   return {
     async enter() {
       if (!stage) {
@@ -98,6 +126,7 @@ export function initAvatarTest() {
         stage = new AvatarStage($('#avt-stage'));
         stage.setFallbackText('Avatar test');
       }
+      if (player) closePlayer();
       stage.ready.then(() => { stage.attach(); pose(); renderReport(); }, () => renderReport());
     },
   };
