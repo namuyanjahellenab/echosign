@@ -69,7 +69,10 @@ export function initStaff() {
     if (next) {
       const to = next;
       next = null;
-      location.replace(`#${to}`);
+      // The address usually already shows the wanted screen (the PIN screen stood in for
+      // it), so setting the same hash would not fire hashchange: route again by hand.
+      if (location.hash === `#${to}`) window.dispatchEvent(new HashChangeEvent('hashchange'));
+      else location.replace(`#${to}`);
     } else {
       render();
       $('#staff-title').focus();
