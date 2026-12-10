@@ -6,7 +6,7 @@
 import { $ } from '../ui.js';
 import { hasPin, setPin, verifyPin, isValidPin, pinUsable } from '../staffpin.js';
 
-export const STAFF_ROUTES = new Set(['record', 'train', 'clips', 'studio']);
+export const STAFF_ROUTES = new Set(['record', 'train', 'clips', 'studio', 'avatar-test', 'mirror']);
 const UNLOCK_MS = 10 * 60 * 1000;
 
 let unlockedAt = 0;

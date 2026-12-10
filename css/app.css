@@ -1176,6 +1176,31 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 .train-recog.is-ok { color: var(--success); }
 .train-confusion { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--space-xs); }
 
+/* ---------- Signing avatar ---------- */
+.avatar-stage { position: relative; }
+.avatar-holder { position: absolute; inset: 0; }
+.avatar-canvas { display: block; width: 100%; height: 100%; }
+.avatar-status, .avatar-fallback {
+  position: absolute; inset: 0; margin: 0;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--space-sm);
+  padding: var(--space-lg); text-align: center;
+}
+.avatar-status[hidden], .avatar-fallback[hidden] { display: none; }
+.avatar-status .progress { width: min(320px, 100%); }
+.avatar-fallback { font: var(--type-display); color: var(--on-stage); background: var(--stage); top: auto; min-height: 40%; }
+
+/* Avatar test */
+.avt { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: var(--space-lg); align-items: start; }
+@media (max-width: 899px) { .avt { grid-template-columns: 1fr; } }
+.avt-stage { aspect-ratio: 4 / 3; width: 100%; max-height: max(300px, calc(100vh - 200px)); background: var(--stage); color: var(--on-stage); border-radius: var(--radius-lg); overflow: hidden; }
+.avt-side { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+.avt-sliders { display: flex; flex-direction: column; gap: var(--space-md); }
+.seg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.avt-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--space-xs); font: var(--type-label-lg); }
+.avt-list .is-ok { color: var(--success); }
+.avt-list .is-missing { color: var(--on-surface-variant); }
+#avt-motion-card:empty { display: none; }
+
 /* PIN dialog */
 .pin-field { display: flex; flex-direction: column; gap: var(--space-xs); }
 .pin-field[hidden] { display: none; }

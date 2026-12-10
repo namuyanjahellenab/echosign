@@ -8,6 +8,16 @@
   <meta name="theme-color" content="#1F2627">
   <!-- Applies saved theme / text size before the first paint (plain script, runs at once). -->
   <script src="./js/theme-boot.js"></script>
+  <!-- Bundled 3D libraries for the signing avatar (see vendor/README.md). -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/",
+        "@pixiv/three-vrm": "./vendor/three-vrm/three-vrm.module.min.js"
+      }
+    }
+  </script>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
@@ -581,6 +591,11 @@
                 <span class="tile-title">Train model</span>
                 <span class="tile-sub">Teach sign recognition from the samples</span>
               </a>
+              <a class="tile" href="#avatar-test">
+                <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#avatar"></use></svg>
+                <span class="tile-title">Avatar test</span>
+                <span class="tile-sub">Check the signing avatar and its joints</span>
+              </a>
               <a class="tile" href="#clips">
                 <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#video"></use></svg>
                 <span class="tile-title">Sign clips</span>
@@ -809,6 +824,42 @@
                 </label>
               </div>
               <p id="train-file-status" class="t-label-lg" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Avatar test (staff) -->
+      <section class="screen screen-wide" data-route="avatar-test" aria-labelledby="avt-title" hidden>
+        <div class="screen-bar">
+          <a class="btn btn-ghost" href="#staff">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
+            <span>Staff tools</span>
+          </a>
+          <h1 id="avt-title" class="t-title-lg" tabindex="-1">Avatar test</h1>
+        </div>
+        <div class="avt">
+          <div id="avt-stage" class="avt-stage" role="img" aria-label="The signing avatar"></div>
+          <div class="avt-side">
+            <div class="card rec-card">
+              <h2 class="t-title-lg">Move the joints</h2>
+              <fieldset class="set-field">
+                <legend class="set-label">Side</legend>
+                <div class="segmented seg-radio seg-2">
+                  <label class="seg"><input type="radio" name="avt-side" value="right" checked><span>Avatar's right</span></label>
+                  <label class="seg"><input type="radio" name="avt-side" value="left"><span>Avatar's left</span></label>
+                </div>
+              </fieldset>
+              <div id="avt-sliders" class="avt-sliders"></div>
+              <button id="avt-reset" class="btn btn-tonal" type="button">
+                <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#replay"></use></svg>
+                <span>Back to rest pose</span>
+              </button>
+            </div>
+            <div id="avt-motion-card" class="card rec-card"></div>
+            <div class="card rec-card">
+              <h2 class="t-title-lg">Model check</h2>
+              <div id="avt-report"><p class="t-body-md muted">Loading…</p></div>
             </div>
           </div>
         </div>
