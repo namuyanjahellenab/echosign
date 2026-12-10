@@ -11,7 +11,7 @@ import { CameraView } from '../vision/camera-view.js';
 import { Segmenter } from '../vision/segmenter.js';
 import { packFrames, rawFrameCount, unpackFrame } from '../vision/features.js';
 import { StickFigure } from '../vision/stickfigure.js';
-import { SignPlayer } from '../signs.js';
+import { ClipPlayer as SignPlayer } from '../signs.js';
 import { answerVocabulary, NOTHING } from '../ml/vocab.js';
 import * as store from '../ml/store.js';
 import { getPref, setPref } from '../prefs.js';

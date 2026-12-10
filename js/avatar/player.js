@@ -106,6 +106,11 @@ export class AvatarPlayer {
     );
     this.idleText = opts.idleText || 'Signs will show here.';
     this.ensureStage();
+    // One renderer for the whole app: when this player comes into view (a screen opens), the
+    // avatar canvas moves here.
+    new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) this.show();
+    }).observe(this.stageBox);
   }
 
   /** three.js and the avatar load on first use. */

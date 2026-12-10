@@ -3,7 +3,7 @@
 //   questions  triage / room / checkout checklist
 //   summary    answer cards, recap to the person, end the visit
 import { $, el, fill, icon, timeFmt } from './ui.js';
-import { SignPlayer } from './signs.js';
+import { SignPlayer, glossLine } from './signs.js';
 import { AnswerPanel, NumberAnswer, ChoiceBoard, withUnit } from './boards.js';
 import { speak, canSpeak, stopSpeaking } from './speech.js';
 import { stepRoute, findQuestion, answerUrgency } from './packs/index.js';
@@ -26,6 +26,7 @@ export function initVisit({ session, getPack, onEndRequested }) {
     idleText: 'Signs show here.',
     onPlay: () => panel.pauseSign(),
     onFinish: () => panel.resumeSign(),
+    onSequence: (s) => glossLine($('#visit-glosses'), s),
   });
   const panel = new AnswerPanel($('#visit-answer'), {
     onAnswer: (a) => receive(a),

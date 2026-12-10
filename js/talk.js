@@ -1,6 +1,6 @@
 // Talk screen: staff speak, type or pick; the patient pane plays the matching sign clips.
 import { $, el, icon } from './ui.js';
-import { SignPlayer } from './signs.js';
+import { SignPlayer, glossLine } from './signs.js';
 import { match } from './match.js';
 import { packEntries, answerUrgency } from './packs/index.js';
 import { createListener, micAvailable, micUnavailableReason, onMicAvailabilityChange, speak, canSpeak, stopSpeaking } from './speech.js';
@@ -9,7 +9,10 @@ import { AnswerPanel } from './boards.js';
 const NO_MATCH = 'No sign for this yet — pick a question, or let the patient use the picture board or typing';
 
 export function initTalk({ getPack, session }) {
-  const player = new SignPlayer($('#talk-player'), { idleText: 'Signs for the patient show here.' });
+  const player = new SignPlayer($('#talk-player'), {
+    idleText: 'Signs for the patient show here.',
+    onSequence: (s) => glossLine($('#talk-glosses'), s),
+  });
   const input = $('#say-input');
   const clearBtn = $('#say-clear');
   const result = $('#say-result');

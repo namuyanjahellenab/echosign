@@ -1,4 +1,11 @@
-// Sign clip player.
+// Sign players.
+//
+// SignPlayer (patients): the signing avatar (js/avatar/player.js). It plays only motions captured
+// from a Deaf signer and approved by a Deaf reviewer; a sign without one shows
+// "Sign not made yet: PAIN" with the English words. In testing mode (a staff switch, off by
+// default) Draft motions also play, labelled "Draft sign, not reviewed". Patients never see video.
+//
+// ClipPlayer (staff only, the recorder's reference clip): the original video clip player below.
 //
 // Plays recorded USL clips (assets/signs/<GLOSS>.mp4 or .webm) one after another, preloading
 // the next clip into a second <video> so they join without a gap. Caption chips show which sign
@@ -9,6 +16,21 @@
 
 import { el, icon } from './ui.js';
 import { signSpeed } from './prefs.js';
+import { AvatarPlayer } from './avatar/player.js';
+import { testingMode } from './ml/readiness.js';
+
+/** Staff side: which glosses are being signed and which have no approved sign yet. */
+export function glossLine(node, { glosses, missing }) {
+  if (!node) return;
+  const shown = glosses.filter((g) => !g.startsWith('_'));
+  node.hidden = !shown.length;
+  node.textContent = `Signing: ${shown.join(' · ')}${missing.length ? `. Not made yet: ${missing.join(', ')}` : ''}`;
+}
+
+/** The patient-facing player: the avatar, same API as the old clip player. */
+export class SignPlayer extends AvatarPlayer {
+  constructor(root, opts = {}) { super(root, { drafts: testingMode, ...opts }); }
+}
 
 const SIGN_DIR = './assets/signs/';
 const SLOW_RATE = 0.6;
@@ -60,7 +82,7 @@ export function clearClipCache() {
 
 /* ---------------------------------------------------------------- Player */
 
-export class SignPlayer {
+export class ClipPlayer {
   /**
    * @param {HTMLElement} root  empty element to build the player in
    * @param {object} [opts]
