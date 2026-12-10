@@ -591,6 +591,11 @@
                 <span class="tile-title">Train model</span>
                 <span class="tile-sub">Teach sign recognition from the samples</span>
               </a>
+              <a class="tile" href="#mirror">
+                <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#avatar"></use></svg>
+                <span class="tile-title">Avatar copies me</span>
+                <span class="tile-sub">Check that the avatar follows your arms, hands and face</span>
+              </a>
               <a class="tile" href="#avatar-test">
                 <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#avatar"></use></svg>
                 <span class="tile-title">Avatar test</span>
@@ -825,6 +830,29 @@
               </div>
               <p id="train-file-status" class="t-label-lg" role="status" aria-live="polite"></p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Avatar copies me (staff): live check of the solver. Never shown to patients. -->
+      <section class="screen screen-wide" data-route="mirror" aria-labelledby="mirror-title" hidden>
+        <div class="screen-bar">
+          <a class="btn btn-ghost" href="#staff">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
+            <span>Staff tools</span>
+          </a>
+          <h1 id="mirror-title" class="t-title-lg" tabindex="-1">Avatar copies me</h1>
+        </div>
+        <p class="t-body-md muted mirror-note">For checking how the avatar follows a signer. Nothing is recorded or saved. Only staff see this screen.</p>
+        <div class="mirror">
+          <div id="mirror-avatar" class="avt-stage" role="img" aria-label="The avatar copying your movements"></div>
+          <div class="mirror-side">
+            <div id="mirror-cam"></div>
+            <div class="set-row">
+              <div class="set-row-text"><label class="set-label-strong" for="mirror-flip">Mirror sign</label><p class="set-hint">For a left-handed signer: their left hand drives the avatar's right hand.</p></div>
+              <input id="mirror-flip" class="switch" type="checkbox" role="switch">
+            </div>
+            <p id="mirror-info" class="t-label-md muted" aria-live="polite"></p>
           </div>
         </div>
       </section>

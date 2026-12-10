@@ -39,6 +39,7 @@ export class CameraView {
    * @param {(frame) => void} [o.onFrame]
    * @param {(state: string) => void} [o.onState]
    * @param {string} [o.label]  accessible name of the camera area
+   * @param {boolean} [o.studio] high-accuracy tracking with the face (staff tools only)
    */
   constructor(root, o = {}) {
     this.o = o;
@@ -73,6 +74,7 @@ export class CameraView {
       canvas: this.canvas,
       onFrame: (f) => this.frame(f),
       onState: (s) => this.state(s),
+      studio: !!o.studio, // Sign studio and live mirror: full pose model and the face
     });
     this.stage.classList.add('is-off');
     this.setStatus('off');

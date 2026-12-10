@@ -26,6 +26,9 @@ const FILES = {
   wasmBinary: new URL('wasm/vision_wasm_internal.wasm', VENDOR).href,
   hand: new URL('hand_landmarker.task', VENDOR).href,
   pose: new URL('pose_landmarker_lite.task', VENDOR).href,
+  // Sign studio only: more accurate pose, and the face (head turn and facial expressions).
+  poseFull: new URL('pose_landmarker_full.task', VENDOR).href,
+  face: new URL('face_landmarker.task', VENDOR).href,
 };
 
 /** Tuning in one place. */
@@ -147,8 +150,21 @@ function download() {
   return downloaded;
 }
 
-async function makeModels(delegate) {
-  const { vision, fileset, hand, pose } = await download();
+async function makeModels(delegate, studio = false) {
+  const { vision, fileset, hand } = await download();
+  let { pose } = await download();
+  let face = null;
+  if (studio) {
+    const [full, faceBytes] = await Promise.all([fetchBytes(FILES.poseFull, () => {}), fetchBytes(FILES.face, () => {})]);
+    pose = full;
+    face = await vision.FaceLandmarker.createFromOptions(fileset, {
+      baseOptions: { modelAssetBuffer: faceBytes, delegate },
+      runningMode: 'VIDEO',
+      numFaces: 1,
+      outputFaceBlendshapes: true,
+      outputFacialTransformationMatrixes: true,
+    });
+  }
   // MediaPipe may keep the buffers, so give each model its own copy.
   const hands = await vision.HandLandmarker.createFromOptions(fileset, {
     baseOptions: { modelAssetBuffer: hand.slice(), delegate },
@@ -163,7 +179,54 @@ async function makeModels(delegate) {
     runningMode: 'VIDEO',
     numPoses: 1,
   });
-  return { hands, pose: poseLm, delegate };
+  return { hands, pose: poseLm, face, delegate, studio };
+}
+
+/* Sign studio models (full pose + face), loaded only when the studio or live mirror opens. */
+let studioLoading = null;
+let studioCpu = null;
+export function loadStudioVision(onProgress) {
+  if (onProgress) { progressListeners.add(onProgress); onProgress(lastProgress); }
+  if (!studioLoading) {
+    studioLoading = makeModels('GPU', true).catch(() => studioCpuVision())
+      .then((m) => { lastProgress = 1; for (const fn of progressListeners) fn(1); return m; })
+      .catch((err) => { studioLoading = null; throw err; });
+  }
+  return studioLoading.finally(() => { if (onProgress) progressListeners.delete(onProgress); });
+}
+function studioCpuVision() {
+  if (!studioCpu) studioCpu = makeModels('CPU', true).catch((err) => { studioCpu = null; throw err; });
+  return studioCpu;
+}
+
+/**
+ * Track one picture (a video element at its current time). ts must strictly increase per model
+ * set. Returns { hands, pose, world, face } (see the top of this file; world and face below).
+ *   world: { pose: [{x,y,z,visibility}×33] in metres (hip centre origin) or null,
+ *            hands: { left, right } each [{x,y,z}×21] in metres or null }
+ *   face:  { matrix: [16 numbers, column-major], blend: { name: score } } or null (studio only)
+ */
+export function detect(models, source, ts) {
+  const handRes = models.hands.detectForVideo(source, ts);
+  const poseRes = models.pose.detectForVideo(source, ts);
+  const faceRes = models.face ? models.face.detectForVideo(source, ts) : null;
+  const pose = readPose(poseRes);
+  const hands = readHands(handRes, pose);
+  const wp = poseRes?.worldLandmarks?.[0];
+  const lm = poseRes?.landmarks?.[0];
+  const world = {
+    pose: wp ? wp.map((p, i) => ({ x: p.x, y: p.y, z: p.z, visibility: lm?.[i]?.visibility ?? 1 })) : null,
+    hands: { left: hands.left?.world || null, right: hands.right?.world || null },
+  };
+  for (const k of ['left', 'right']) if (hands[k]) delete hands[k].world;
+  let face = null;
+  if (faceRes?.facialTransformationMatrixes?.[0]) {
+    face = {
+      matrix: Array.from(faceRes.facialTransformationMatrixes[0].data),
+      blend: Object.fromEntries((faceRes.faceBlendshapes?.[0]?.categories || []).map((c) => [c.categoryName, c.score])),
+    };
+  }
+  return { hands, pose, world, face };
 }
 
 async function loadModels() {
@@ -207,8 +270,8 @@ export class Tracker {
    * @param {(frame) => void} [o.onFrame]
    * @param {(s: {state: string}) => void} [o.onState]
    */
-  constructor({ video, canvas = null, onFrame = () => {}, onState = () => {} }) {
-    Object.assign(this, { video, canvas, onFrame, onState });
+  constructor({ video, canvas = null, onFrame = () => {}, onState = () => {}, studio = false }) {
+    Object.assign(this, { video, canvas, onFrame, onState, studio });
     this.stream = null;
     this.models = null;
     this.running = false;
@@ -235,7 +298,7 @@ export class Tracker {
       audio: false,
       video: { facingMode: 'user', width: { ideal: VISION.width }, height: { ideal: VISION.height } },
     }).then((s) => ({ stream: s }), (err) => ({ err }));
-    const models = loadVision((p) => { if (token === this.startToken) this.onState({ state: 'loading', progress: p }); })
+    const models = (this.studio ? loadStudioVision : loadVision)((p) => { if (token === this.startToken) this.onState({ state: 'loading', progress: p }); })
       .then((m) => ({ m }), (err) => ({ err }));
 
     const cam = await camera;
@@ -305,11 +368,10 @@ export class Tracker {
     this.lastTs = ts;
 
     if (this.switching) return;
-    let handRes, poseRes;
+    let res;
     const t0 = performance.now();
     try {
-      handRes = this.models.hands.detectForVideo(this.video, ts);
-      poseRes = this.models.pose.detectForVideo(this.video, ts);
+      res = detect(this.models, this.video, ts);
     } catch (err) {
       this.stop();
       this.onState({ state: 'error', message: `Tracking stopped: ${err.message || err}` });
@@ -317,11 +379,10 @@ export class Tracker {
     }
     this.checkSpeed(performance.now() - t0);
 
-    const pose = readPose(poseRes);
-    const hands = readHands(handRes, pose);
+    const { pose, hands, world, face } = res;
     const framing = this.framing(pose, hands, now);
     const aspect = (this.video.videoWidth || VISION.width) / (this.video.videoHeight || VISION.height);
-    const frame = { t: now, aspect, hands, pose, framing };
+    const frame = { t: now, aspect, hands, pose, framing, world, face };
     this.draw(frame);
     this.onFrame(frame);
   };
@@ -339,8 +400,8 @@ export class Tracker {
     const median = [...this.timings].sort((a, b) => a - b)[4];
     if (median <= VISION.slowGpuMs) return;
     this.switching = true;
-    cpuVision().then((m) => {
-      loading = Promise.resolve(m); // later trackers on this page start on the processor too
+    (this.studio ? studioCpuVision() : cpuVision()).then((m) => {
+      if (this.studio) studioLoading = Promise.resolve(m); else loading = Promise.resolve(m); // later trackers on this page start on the processor too
       this.models = m;
       this.switching = false;
       if (this.running) this.onState({ state: 'ready', delegate: 'CPU' });
@@ -454,6 +515,7 @@ function readHands(res, pose) {
   const found = (res?.landmarks || []).map((points, i) => ({
     points: points.map((p) => ({ x: p.x, y: p.y, z: p.z })),
     score: res.handedness?.[i]?.[0]?.score ?? 1,
+    world: res.worldLandmarks?.[i]?.map((p) => ({ x: p.x, y: p.y, z: p.z })) || null,
     label: res.handedness?.[i]?.[0]?.categoryName === 'Left' ? 'right' : 'left',
   }));
   const out = { left: null, right: null };
@@ -474,6 +536,6 @@ function readHands(res, pose) {
   } else {
     for (const hnd of found) if (!out[hnd.label]) out[hnd.label] = hnd;
   }
-  for (const k of ['left', 'right']) if (out[k]) out[k] = { points: out[k].points, score: out[k].score };
+  for (const k of ['left', 'right']) if (out[k]) out[k] = { points: out[k].points, score: out[k].score, world: out[k].world };
   return out;
 }

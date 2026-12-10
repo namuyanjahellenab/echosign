@@ -15,6 +15,8 @@ Hand and body tracking in the browser. Licence: Apache-2.0 (Google).
 | `wasm/vision_wasm_internal.wasm` (9.6 MB) | https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm/vision_wasm_internal.wasm | `f00ec4731faa23b3e714d00e88d4d10e2df5c0a427d3a2b4ae6e3526fdd14ef7` |
 | `hand_landmarker.task` (7.8 MB) | https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task | `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1` |
 | `pose_landmarker_lite.task` (5.8 MB) | https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task | `59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a` |
+| `pose_landmarker_full.task` (9.4 MB, Sign studio only) | https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task | `5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1` |
+| `face_landmarker.task` (3.8 MB, Sign studio only, with blendshapes) | https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task | `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff` |
 
 Why 0.10.21 and not the newest 1.x: the 1.x WebAssembly file is 14.9 MB, over the project's
 10 MB per-file limit; 0.10.21 is 9.6 MB and has the same HandLandmarker / PoseLandmarker API.
@@ -32,6 +34,8 @@ curl -fL -o vendor/mediapipe/wasm/vision_wasm_internal.js $B/wasm/vision_wasm_in
 curl -fL -o vendor/mediapipe/wasm/vision_wasm_internal.wasm $B/wasm/vision_wasm_internal.wasm
 curl -fL -o vendor/mediapipe/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
 curl -fL -o vendor/mediapipe/pose_landmarker_lite.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+curl -fL -o vendor/mediapipe/pose_landmarker_full.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
+curl -fL -o vendor/mediapipe/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
 sha256sum vendor/mediapipe/*.* vendor/mediapipe/wasm/*
 ```
 

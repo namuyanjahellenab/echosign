@@ -13,6 +13,7 @@ import { initStaff, STAFF_ROUTES, isUnlocked as staffUnlocked } from './screens/
 import { initRecorder } from './screens/recorder.js';
 import { initTraining } from './screens/training.js';
 import { initAvatarTest } from './screens/avatar-test.js';
+import { initMirror } from './screens/mirror.js';
 import { applyAppearance } from './appearance.js';
 import { loadLang } from './lang/index.js';
 import { $, el, icon, ICONS, timeFmt, reducedMotion } from './ui.js';
@@ -351,6 +352,10 @@ screenLeave.set('train', () => training.leave());
 
 const avatarTest = initAvatarTest();
 screenEnter.set('avatar-test', () => avatarTest.enter());
+
+const mirror = initMirror();
+screenEnter.set('mirror', () => mirror.enter());
+screenLeave.set('mirror', () => mirror.leave());
 
 const cameraCheck = initCameraCheck();
 screenLeave.set('camera-check', () => cameraCheck.leave());

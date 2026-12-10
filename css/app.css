@@ -1223,3 +1223,9 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 .avt-player[hidden] { display: none; }
 .avt-main { min-width: 0; }
 .avt-stage[hidden] { display: none; }
+
+/* ---------- Avatar copies me ---------- */
+.mirror { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
+@media (max-width: 899px) { .mirror { grid-template-columns: 1fr; } }
+.mirror-side { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+.mirror-note { max-width: 1400px; margin: 0 auto var(--space-md); }
