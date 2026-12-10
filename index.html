@@ -6,6 +6,8 @@
   <title>EchoSign</title>
   <meta name="description" content="EchoSign helps Deaf people who use Ugandan Sign Language talk with staff.">
   <meta name="theme-color" content="#1F2627">
+  <!-- Applies saved theme / text size before the first paint (plain script, runs at once). -->
+  <script src="./js/theme-boot.js"></script>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
@@ -41,11 +43,11 @@
         </span>
         <a class="btn btn-ghost btn-settings" href="#settings">
           <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#settings"></use></svg>
-          <span>Settings</span>
+          <span data-i18n="top.settings">Settings</span>
         </a>
         <button id="help-btn" class="btn btn-help" type="button">
           <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#help"></use></svg>
-          <span>HELP</span>
+          <span data-i18n="top.help">HELP</span>
         </button>
       </div>
     </header>
@@ -53,7 +55,7 @@
     <div id="urgent-banner" class="urgent-banner" role="alert" hidden>
       <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#help"></use></svg>
       <p class="urgent-text"><strong>URGENT:</strong> <span id="urgent-reason">help requested</span></p>
-      <button id="urgent-hide" class="btn btn-on-error" type="button">Hide banner</button>
+      <button id="urgent-hide" class="btn btn-on-error" type="button" data-i18n="top.hideBanner">Hide banner</button>
     </div>
 
     <main id="screens" class="screens">
@@ -298,41 +300,134 @@
       <!-- Settings -->
       <section class="screen" data-route="settings" aria-labelledby="settings-title" hidden>
         <div class="settings">
-          <h1 id="settings-title" class="t-headline" tabindex="-1">Settings</h1>
+          <h1 id="settings-title" class="t-headline" tabindex="-1" data-i18n="settings.title">Settings</h1>
+          <p class="t-body-md muted" data-i18n="settings.intro">Changes apply straight away and are remembered on this device.</p>
 
-          <div class="card settings-row">
+          <!-- Appearance -->
+          <section class="card settings-group" aria-labelledby="set-appearance-title">
+            <h2 id="set-appearance-title" class="t-title-lg" data-i18n="settings.appearance">Appearance</h2>
+
+            <fieldset class="set-field">
+              <legend class="set-label" data-i18n="settings.theme">Theme</legend>
+              <div class="segmented seg-radio seg-3">
+                <label class="seg"><input type="radio" name="set-theme" value="light"><span data-i18n="settings.theme.light">Light</span></label>
+                <label class="seg"><input type="radio" name="set-theme" value="dark"><span data-i18n="settings.theme.dark">Dark</span></label>
+                <label class="seg"><input type="radio" name="set-theme" value="auto"><span data-i18n="settings.theme.auto">Match device</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="set-field">
+              <legend class="set-label" data-i18n="settings.accent">Accent colour</legend>
+              <div id="set-accents" class="swatches"></div>
+              <p class="set-hint" data-i18n="settings.accent.hint">Every colour keeps text easy to read. Red is only used for HELP and urgent alerts.</p>
+            </fieldset>
+
+            <div class="set-row">
+              <div class="set-row-text">
+                <label class="set-label-strong" for="set-contrast" data-i18n="settings.contrast">High-contrast mode</label>
+                <p class="set-hint" id="set-contrast-hint" data-i18n="settings.contrast.hint">Pure black or white background, stronger outlines and focus rings.</p>
+              </div>
+              <input id="set-contrast" class="switch" type="checkbox" role="switch" aria-describedby="set-contrast-hint">
+            </div>
+
+            <fieldset class="set-field">
+              <legend class="set-label" data-i18n="settings.text">Text size</legend>
+              <div class="segmented seg-radio seg-4">
+                <label class="seg"><input type="radio" name="set-text" value="small"><span data-i18n="settings.text.small">Small</span></label>
+                <label class="seg"><input type="radio" name="set-text" value="normal"><span data-i18n="settings.text.normal">Normal</span></label>
+                <label class="seg"><input type="radio" name="set-text" value="large"><span data-i18n="settings.text.large">Large</span></label>
+                <label class="seg"><input type="radio" name="set-text" value="xlarge"><span data-i18n="settings.text.xlarge">Extra large</span></label>
+              </div>
+              <p class="set-preview" aria-hidden="true">Where does it hurt?</p>
+            </fieldset>
+
+            <fieldset class="set-field">
+              <legend class="set-label" data-i18n="settings.motion">Reduce motion</legend>
+              <div class="segmented seg-radio seg-3">
+                <label class="seg"><input type="radio" name="set-motion" value="auto"><span data-i18n="settings.motion.auto">Match device</span></label>
+                <label class="seg"><input type="radio" name="set-motion" value="reduce"><span data-i18n="settings.motion.reduce">On</span></label>
+                <label class="seg"><input type="radio" name="set-motion" value="full"><span data-i18n="settings.motion.full">Off</span></label>
+              </div>
+              <p class="set-hint" data-i18n="settings.motion.hint">On: screens change without sliding or fading. Signing itself is never slowed or skipped.</p>
+            </fieldset>
+          </section>
+
+          <!-- Signing -->
+          <section class="card settings-group" aria-labelledby="set-signing-title">
+            <h2 id="set-signing-title" class="t-title-lg" data-i18n="settings.signing">Signing</h2>
+            <div class="set-field">
+              <div class="set-range-head">
+                <label class="set-label-strong" for="set-speed" data-i18n="settings.speed">Avatar and sign video speed</label>
+                <output id="set-speed-value" for="set-speed" class="set-value">1.0×</output>
+              </div>
+              <input id="set-speed" class="range" type="range" min="0.5" max="1.5" step="0.1" value="1" list="set-speed-marks" aria-describedby="set-speed-hint">
+              <datalist id="set-speed-marks"><option value="0.5" label="0.5×"></option><option value="1" label="1×"></option><option value="1.5" label="1.5×"></option></datalist>
+              <div class="set-range-scale" aria-hidden="true"><span>0.5×</span><span>1×</span><span>1.5×</span></div>
+              <p class="set-hint" id="set-speed-hint" data-i18n="settings.speed.hint">The Slow button under the signs plays at 0.6 of this speed.</p>
+              <button id="set-speed-reset" class="btn btn-ghost" type="button" data-i18n="settings.speed.reset">Reset to 1×</button>
+            </div>
+          </section>
+
+          <!-- Language -->
+          <section class="card settings-group" aria-labelledby="set-lang-title">
+            <h2 id="set-lang-title" class="t-title-lg" data-i18n="settings.language">Language</h2>
+            <div class="set-field">
+              <label class="set-label-strong" for="set-lang" data-i18n="settings.language.label">Language of screen text</label>
+              <select id="set-lang" class="select" aria-describedby="set-lang-hint"></select>
+              <p class="set-hint" id="set-lang-hint" data-i18n="settings.language.hint">Luganda can be chosen once its translation is ready. Signs are always Ugandan Sign Language.</p>
+            </div>
+          </section>
+
+          <!-- Welcome -->
+          <section class="card settings-row">
             <div class="settings-row-text">
-              <h2 class="t-title-lg">Welcome screens</h2>
-              <p class="t-body-md muted">See the 3 welcome screens again. They also show the next time EchoSign opens.</p>
+              <h2 class="t-title-lg" data-i18n="settings.welcome">Welcome screens</h2>
+              <p class="t-body-md muted" data-i18n="settings.welcome.hint">See the 3 welcome screens again. They also show the next time EchoSign opens.</p>
             </div>
             <button id="show-welcome" class="btn btn-tonal" type="button">
               <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#replay"></use></svg>
-              <span>Show welcome again</span>
+              <span data-i18n="settings.welcome.button">Show welcome again</span>
             </button>
-          </div>
+          </section>
 
-          <div class="card settings-row">
+          <!-- Camera check -->
+          <section class="card settings-row">
             <div class="settings-row-text">
-              <h2 class="t-title-lg">Camera check</h2>
-              <p class="t-body-md muted">Test the camera and sign tracking on this device. Nothing is recorded.</p>
+              <h2 class="t-title-lg" data-i18n="settings.camera">Camera check</h2>
+              <p class="t-body-md muted" data-i18n="settings.camera.hint">Test the camera and sign tracking on this device. Nothing is recorded.</p>
             </div>
             <a class="btn btn-tonal" href="#camera-check">
               <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#video"></use></svg>
-              <span>Open camera check</span>
+              <span data-i18n="settings.camera.button">Open camera check</span>
             </a>
-          </div>
+          </section>
 
-          <div class="card settings-row">
+          <!-- Staff tools PIN -->
+          <section class="card settings-row" aria-labelledby="set-pin-title">
+            <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#key"></use></svg>
+            <div class="settings-row-text">
+              <h2 id="set-pin-title" class="t-title-lg" data-i18n="settings.pin">Staff tools PIN</h2>
+              <p class="t-body-md muted" data-i18n="settings.pin.hint">A 4-digit PIN keeps staff tools (sign recording and training) away from patients and guests.</p>
+              <p id="set-pin-status" class="t-label-lg" aria-live="polite"></p>
+            </div>
+            <div class="btn-row">
+              <button id="set-pin-set" class="btn btn-tonal" type="button"></button>
+              <button id="set-pin-remove" class="btn btn-ghost" type="button" data-i18n="settings.pin.remove">Remove PIN</button>
+            </div>
+          </section>
+
+          <!-- About -->
+          <section class="card settings-row">
             <svg class="icon icon-lg success-icon" aria-hidden="true"><use href="./assets/icons/icons.svg#shield"></use></svg>
             <div class="settings-row-text">
-              <h2 class="t-title-lg">About and privacy</h2>
-              <p class="t-body-md muted">Answers from a visit are kept only in this device's memory. They are erased when the visit ends, or after 10 minutes without use. EchoSign only remembers settings, such as which service you picked.</p>
+              <h2 class="t-title-lg" data-i18n="settings.about">About and privacy</h2>
+              <p class="t-body-md muted" data-i18n="settings.about.hint">Answers from a visit are kept only in this device's memory. They are erased when the visit ends, or after 10 minutes without use. EchoSign only remembers the settings on this page, the service you picked and a scrambled copy of the staff PIN.</p>
             </div>
-          </div>
+          </section>
 
           <a class="btn btn-tonal" href="#home">
             <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
-            <span>Back to home</span>
+            <span data-i18n="common.backHome">Back to home</span>
           </a>
         </div>
       </section>
@@ -376,12 +471,12 @@
         <div class="home">
           <div class="home-main">
             <div class="hero">
-              <h1 id="home-title" class="t-headline" tabindex="-1">Be understood. Stay connected.</h1>
-              <p class="t-body-lg muted">Conversations, in both directions.</p>
+              <h1 id="home-title" class="t-headline" tabindex="-1" data-i18n="home.title">Be understood. Stay connected.</h1>
+              <p class="t-body-lg muted" data-i18n="home.subtitle">Conversations, in both directions.</p>
             </div>
 
             <fieldset class="pack-picker">
-              <legend class="t-title-md">Choose a service</legend>
+              <legend class="t-title-md" data-i18n="home.chooseService">Choose a service</legend>
               <div id="pack-list" class="pack-list"></div>
             </fieldset>
 
@@ -393,13 +488,13 @@
             <div class="tile-grid">
               <a class="tile" href="#talk">
                 <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#chat"></use></svg>
-                <span class="tile-title">Talk</span>
-                <span class="tile-sub">Type or speak, show the signs</span>
+                <span class="tile-title" data-i18n="home.talk">Talk</span>
+                <span class="tile-sub" data-i18n="home.talk.sub">Type or speak, show the signs</span>
               </a>
               <a class="tile" href="#clips">
                 <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#video"></use></svg>
-                <span class="tile-title">Sign clips</span>
-                <span class="tile-sub">See which clips are recorded</span>
+                <span class="tile-title" data-i18n="home.clips">Sign clips</span>
+                <span class="tile-sub" data-i18n="home.clips.sub">See which clips are recorded</span>
               </a>
             </div>
 
@@ -421,7 +516,7 @@
 
           <aside class="home-side" aria-labelledby="recent-title">
             <div class="section-head">
-              <h2 id="recent-title" class="t-title-md">Recent (this visit)</h2>
+              <h2 id="recent-title" class="t-title-md" data-i18n="home.recent">Recent (this visit)</h2>
             </div>
             <ol id="recent-list" class="recent-list"></ol>
             <div id="recent-empty" class="empty-state">
@@ -470,6 +565,30 @@
       <div class="dialog-actions">
         <button id="edit-cancel" class="btn btn-tonal" type="button">Cancel</button>
         <button class="btn btn-primary" type="submit" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Staff tools PIN: set, change or remove. Only a salted hash is stored. -->
+  <dialog id="pin-dialog" class="dialog" aria-labelledby="pin-title">
+    <form id="pin-form" class="dialog-form" novalidate>
+      <h2 id="pin-title" class="t-headline-md">Set staff PIN</h2>
+      <div id="pin-current-wrap" class="pin-field">
+        <label for="pin-current" class="t-title-md">Current PIN</label>
+        <input id="pin-current" class="text-input pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off">
+      </div>
+      <div id="pin-new-wrap" class="pin-field">
+        <label for="pin-new" class="t-title-md">New PIN (4 digits)</label>
+        <input id="pin-new" class="text-input pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off">
+      </div>
+      <div id="pin-repeat-wrap" class="pin-field">
+        <label for="pin-repeat" class="t-title-md">Type the new PIN again</label>
+        <input id="pin-repeat" class="text-input pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off">
+      </div>
+      <p id="pin-error" class="pin-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="pin-cancel" class="btn btn-tonal" type="button">Cancel</button>
+        <button id="pin-save" class="btn btn-primary" type="submit">Save</button>
       </div>
     </form>
   </dialog>

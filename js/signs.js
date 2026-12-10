@@ -8,6 +8,7 @@
 // English words in large text, then moves on to the next clip.
 
 import { el, icon } from './ui.js';
+import { signSpeed } from './prefs.js';
 
 const SIGN_DIR = './assets/signs/';
 const SLOW_RATE = 0.6;
@@ -68,7 +69,8 @@ export class SignPlayer {
    */
   constructor(root, opts = {}) {
     this.opts = opts;
-    this.rate = 1;
+    this.slow = false;
+    this.rate = signSpeed();
     this.token = 0;
     this.item = null;
     this.urls = [];
@@ -101,7 +103,9 @@ export class SignPlayer {
     this.replayBtn = el('button', { type: 'button', className: 'btn btn-tonal', disabled: true }, [icon('replay'), el('span', { textContent: 'Replay' })]);
     this.slowBtn = el('button', { type: 'button', className: 'btn btn-tonal btn-toggle', 'aria-pressed': 'false' }, [icon('slow'), el('span', { textContent: 'Slow' })]);
     this.replayBtn.addEventListener('click', () => this.replay());
-    this.slowBtn.addEventListener('click', () => this.setSlow(this.rate === 1));
+    this.slowBtn.addEventListener('click', () => this.setSlow(!this.slow));
+    // Settings → sign speed applies at once, also to a sign that is playing.
+    window.addEventListener('echosign:pref', (e) => { if (e.detail.name === 'signSpeed') this.applyRate(); });
 
     root.classList.add('sign-player');
     root.replaceChildren(
@@ -139,9 +143,15 @@ export class SignPlayer {
     if (this.item) this.play(this.item);
   }
 
+  /** Slow multiplies the speed chosen in Settings (default 1×) by 0.6. */
   setSlow(on) {
-    this.rate = on ? SLOW_RATE : 1;
+    this.slow = on;
     this.slowBtn.setAttribute('aria-pressed', String(on));
+    this.applyRate();
+  }
+
+  applyRate() {
+    this.rate = signSpeed() * (this.slow ? SLOW_RATE : 1);
     for (const { video } of this.slots) {
       video.defaultPlaybackRate = this.rate;
       video.playbackRate = this.rate;

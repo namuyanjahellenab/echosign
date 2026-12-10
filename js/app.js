@@ -8,6 +8,9 @@ import { initTalk } from './talk.js';
 import { initClips } from './clips.js';
 import { clearClipCache } from './signs.js';
 import { initCameraCheck } from './screens/camera-check.js';
+import { initSettings } from './screens/settings.js';
+import { applyAppearance } from './appearance.js';
+import { loadLang } from './lang/index.js';
 import { $, el, icon, ICONS, timeFmt, reducedMotion } from './ui.js';
 
 const EXIT_MS = 150;
@@ -376,6 +379,9 @@ const welcome = initWelcome({
 });
 screenEnter.set('welcome', () => welcome.reset());
 
+const settings = initSettings();
+screenEnter.set('settings', () => settings.enter());
+
 $('#show-welcome').addEventListener('click', () => {
   setPref('welcomeSeen', '0');
   location.hash = '#welcome';
@@ -412,6 +418,8 @@ async function waitForAssets() {
 }
 
 async function boot() {
+  applyAppearance();
+  await loadLang(getPref('lang'));
   renderPackPicker();
   updateStartButton();
   renderRecent(session.current());

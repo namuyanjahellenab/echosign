@@ -35,4 +35,5 @@ export function fill(node, ...children) {
 
 export const timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
-export const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+// Settings → Reduce motion (Match device / On / Off). `.matches` is read live.
+export { reducedMotion } from './appearance.js';

@@ -1,5 +1,5 @@
 // Sign clips checklist: which glosses from assets/signs/manifest.json have a recorded clip.
-import { $, $$, el, icon } from './ui.js';
+import { $, $$, el, icon, reducedMotion } from './ui.js';
 import { SignPlayer, findClip, probeClip, clearClipCache } from './signs.js';
 import { PACKS, packEntries } from './packs/index.js';
 
@@ -132,7 +132,7 @@ export function initClips() {
         for (const r of $$('.clip-row', list)) r.setAttribute('aria-current', String(r === row));
         player.play({ glosses: [g.gloss], text: g.meaning });
         if (window.matchMedia('(max-width: 899px)').matches) {
-          $('#clips-player').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          $('#clips-player').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
         }
       });
       return el('li', {}, [row]);

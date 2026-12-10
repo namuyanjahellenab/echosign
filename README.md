@@ -83,10 +83,24 @@ script may log a connection error while offline; that is Live Server, not EchoSi
 - It is erased when staff press **End visit** / **End stay**, after **10 minutes** without
   activity (with a 30-second warning first), when the page is closed, or with **Shift+R** on
   Home.
-- The only things saved on the device are two non-personal settings: whether the welcome
-  slides were seen, and the chosen service (clinic or hotel).
+- The only things saved on the device (localStorage) are non-personal settings: whether the
+  welcome slides were seen, the chosen service, the Settings choices (theme, accent colour,
+  high contrast, text size, reduce motion, sign speed, language) and the staff tools PIN as a
+  salted SHA-256 hash, never the PIN itself.
 - The microphone is the one feature that sends data out: speech goes to the browser maker's
   speech service while the mic is on. Use typing when that is not acceptable.
+
+## Settings
+
+Theme (light, dark, match device), six accent colours (each checked for at least 4.5:1
+contrast in every mode; red stays reserved for HELP and urgent), high-contrast mode, text size
+(small to extra large, applies to every screen), reduce motion, sign speed (0.5×–1.5×; Slow
+plays at 0.6 of it), language of screen text, welcome screens, camera check and the staff tools
+PIN. Changes apply at once, with no reload.
+
+All colours are CSS variables in `css/tokens.css`; screens must use the variables, never fixed
+colours. Screen text in `index.html` carries `data-i18n` keys looked up in `js/lang/en.js`; to
+add Luganda, see `js/lang/index.js`.
 
 ## Project layout
 
