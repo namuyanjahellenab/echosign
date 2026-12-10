@@ -18,7 +18,8 @@ function blank(packId) {
     packId: packId || null,
     startedAt: Date.now(),
     recent: [],    // [{ text, glosses, at }] pack phrases signed in this visit
-    answers: {},   // filled in later phases
+    answers: {},   // questionId -> latest answer
+    log: [],       // every answer in order: { questionId, question, kind, value, text, at }
     urgent: [],    // [{ reason, at }]
   };
 }
@@ -63,6 +64,17 @@ export function addRecent({ text, glosses }) {
   emit();
 }
 
+/** Record a patient/guest answer. Memory only. */
+export function addAnswer(answer) {
+  const s = ensure();
+  const entry = { ...answer, at: Date.now() };
+  s.log.push(entry);
+  if (answer.questionId) s.answers[answer.questionId] = entry;
+  touch();
+  emit();
+  return entry;
+}
+
 export function flagUrgent(reason) {
   const s = ensure();
   s.urgent.push({ reason, at: Date.now() });
@@ -77,6 +89,7 @@ export function wipe() {
     // Drop the contents too, in case anything still holds the old object.
     session.recent.length = 0;
     session.urgent.length = 0;
+    session.log.length = 0;
     for (const k of Object.keys(session.answers)) delete session.answers[k];
   }
   session = null;

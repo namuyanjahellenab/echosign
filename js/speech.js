@@ -32,6 +32,36 @@ export function onMicAvailabilityChange(fn) {
   };
 }
 
+/* ---------------------------------------------------------------- Reading answers aloud */
+
+export const canSpeak = 'speechSynthesis' in window;
+
+function pickVoice() {
+  const voices = speechSynthesis.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang));
+  // Voices installed on the device work offline (e.g. Windows voices); prefer those.
+  return voices.find((v) => v.localService && /GB|UG|KE|ZA|NG/i.test(v.lang))
+    || voices.find((v) => v.localService)
+    || voices[0]
+    || null;
+}
+
+/** Read text aloud for staff. Does nothing where speech synthesis is unavailable. */
+export function speak(text) {
+  if (!canSpeak || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const voice = pickVoice();
+  if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = 'en-GB'; }
+  u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+
+export function stopSpeaking() {
+  if (canSpeak) speechSynthesis.cancel();
+}
+
+/* ---------------------------------------------------------------- Errors */
+
 const ERROR_TEXT = {
   'not-allowed': 'The mic is blocked. Allow the microphone for this site, or type instead.',
   'service-not-allowed': 'The mic is blocked. Allow the microphone for this site, or type instead.',

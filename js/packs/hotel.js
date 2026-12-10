@@ -30,6 +30,36 @@ export default {
   firstRoute: 'checkin',
   person: 'guest',
 
+  // Picture board. Field meanings: see clinic.js.
+  board: {
+    title: 'Tap what you need',
+    bodyParts: [],
+    itemsTitle: 'What do you need?',
+    items: [
+      { id: 'bed', label: 'Bed', picture: 'bed' },
+      { id: 'towels', label: 'Towels', picture: 'towels' },
+      { id: 'food', label: 'Food', picture: 'food' },
+      { id: 'water', label: 'Water', picture: 'water' },
+      { id: 'taxi', label: 'Taxi', picture: 'taxi' },
+      { id: 'key', label: 'Key', picture: 'key' },
+      { id: 'wifi', label: 'Wi-Fi', picture: 'wifi' },
+      { id: 'cleaning', label: 'Cleaning', picture: 'cleaning' },
+      { id: 'wake-up', label: 'Wake-up call', picture: 'wake-up' },
+      { id: 'help', label: 'Help', picture: 'help', urgent: 'Guest needs help' },
+      { id: 'doctor', label: 'Doctor', picture: 'doctor', urgent: 'Guest needs medical help' },
+      { id: 'not-safe', label: 'Not safe', picture: 'not-safe', urgent: 'Guest does not feel safe' },
+    ],
+  },
+
+  urgentRules: [],
+
+  vocabulary: [
+    'yes', 'no', 'room', 'bed', 'towel', 'towels', 'breakfast', 'food', 'water', 'taxi', 'key', 'wifi',
+    'password', 'cleaning', 'wake up', 'morning', 'tonight', 'today', 'tomorrow', 'night', 'nights',
+    'checkout', 'booking', 'airport', 'bus', 'ok', 'good', 'problem', 'broken', 'noise', 'cold', 'hot',
+    'shower', 'light', 'help', 'one', 'two', 'three',
+  ],
+
   quickPhrases: [WELCOME, PLEASE_WAIT, ROOM_READY, THANK_YOU],
 
   phrases: [

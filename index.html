@@ -133,11 +133,30 @@
         <div id="talk-panes" class="panes" data-focus="staff">
           <section class="pane pane-patient" aria-labelledby="pane-patient-label">
             <h2 id="pane-patient-label" class="pane-label">For the patient</h2>
-            <div id="talk-player"></div>
+            <div class="patient-body">
+              <div id="talk-player"></div>
+              <div id="talk-answers"></div>
+            </div>
           </section>
 
           <section class="pane pane-staff" aria-labelledby="pane-staff-label">
             <h2 id="pane-staff-label" class="pane-label">Staff</h2>
+
+            <div id="answer-card" class="answer-card" hidden>
+              <p class="t-label-md answer-who"><span id="answer-who">Patient</span> answered</p>
+              <p id="answer-question" class="t-body-md answer-question"></p>
+              <p id="answer-value" class="answer-value"></p>
+              <button id="answer-speak" class="btn btn-tonal" type="button" hidden>
+                <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#speaker"></use></svg>
+                <span>Read aloud again</span>
+              </button>
+            </div>
+            <p id="answer-live" class="visually-hidden" aria-live="assertive"></p>
+
+            <details id="answer-log" class="q-group" hidden>
+              <summary class="t-label-lg"><span>Answers this visit</span><span id="answer-log-count" class="q-count">0</span></summary>
+              <ol id="answer-log-list" class="answer-log-list"></ol>
+            </details>
 
             <div id="mic-block" class="mic-block" hidden>
               <button id="mic-btn" class="btn btn-mic" type="button" aria-pressed="false">

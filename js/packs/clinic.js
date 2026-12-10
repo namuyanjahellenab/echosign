@@ -36,6 +36,50 @@ export default {
   firstRoute: 'reception',
   person: 'patient',      // what the Deaf person is called in this pack
 
+  // Picture board. `picture` is a symbol id in assets/pictures/board.svg.
+  // `urgent` (a reason) raises the red URGENT banner as soon as the tile is tapped.
+  board: {
+    title: 'Tap what you feel',
+    bodyTitle: 'Where?',
+    bodyParts: [
+      { id: 'head', label: 'Head' },
+      { id: 'chest', label: 'Chest' },
+      { id: 'stomach', label: 'Stomach' },
+      { id: 'back', label: 'Back' },
+      { id: 'arm', label: 'Arm' },
+      { id: 'leg', label: 'Leg' },
+    ],
+    itemsTitle: 'What do you feel?',
+    items: [
+      { id: 'pain', label: 'Pain', picture: 'pain' },
+      { id: 'fever', label: 'Fever', picture: 'fever' },
+      { id: 'cough', label: 'Cough', picture: 'cough' },
+      { id: 'vomit', label: 'Vomit', picture: 'vomit' },
+      { id: 'diarrhoea', label: 'Diarrhoea', picture: 'diarrhoea' },
+      { id: 'dizzy', label: 'Dizzy', picture: 'dizzy' },
+      { id: 'bleeding', label: 'Bleeding', picture: 'bleeding', urgent: 'Bleeding reported' },
+      { id: 'breathing', label: 'Breathing difficulty', picture: 'breathing', urgent: 'Breathing difficulty reported' },
+      { id: 'rash', label: 'Rash', picture: 'rash' },
+      { id: 'injury', label: 'Injury', picture: 'injury' },
+      { id: 'weak', label: 'Weak', picture: 'weak' },
+      { id: 'pregnant', label: 'Pregnant', picture: 'pregnant' },
+    ],
+  },
+
+  // Combinations that are urgent together (ids from the board).
+  urgentRules: [
+    { when: ['chest', 'pain'], reason: 'Chest pain reported' },
+  ],
+
+  // Word suggestions on the typing board.
+  vocabulary: [
+    'yes', 'no', 'head', 'headache', 'chest', 'stomach', 'back', 'arm', 'leg', 'neck', 'eye', 'ear', 'tooth',
+    'throat', 'pain', 'fever', 'cough', 'vomit', 'vomiting', 'diarrhoea', 'dizzy', 'bleeding', 'breathing',
+    'rash', 'injury', 'weak', 'pregnant', 'malaria', 'medicine', 'tablets', 'allergy', 'allergic',
+    'today', 'yesterday', 'since yesterday', 'this morning', 'last night', 'days', 'a week', 'weeks', 'a month',
+    'mother', 'father', 'child', 'husband', 'wife', 'female', 'male',
+  ],
+
   quickPhrases: [PLEASE_WAIT, SIT_DOWN, DOCTOR_COMING, THANK_YOU],
 
   phrases: [

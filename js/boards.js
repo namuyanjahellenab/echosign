@@ -1,0 +1,389 @@
+// Answer tools for the Deaf person: YES / NO / I don't know, picture board and typing board.
+// Answers go to the caller through onAnswer; nothing is stored here.
+import { el, icon } from './ui.js';
+
+const PICS = './assets/pictures/board.svg';
+
+function picture(id) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'board-pic');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `${PICS}#${id}`);
+  svg.append(use);
+  return svg;
+}
+
+/** Simple front-view body outline. Regions are for pointer users; the labelled buttons next to it are the accessible way in. */
+const BODY_REGIONS = [
+  { part: 'head', d: 'M60 6a18 18 0 1 1 0 36a18 18 0 1 1 0-36z' },
+  { part: 'chest', d: 'M36 48h48a8 8 0 0 1 8 8v32H28V56a8 8 0 0 1 8-8z' },
+  { part: 'stomach', d: 'M28 92h64v34a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6z' },
+  { part: 'arm', d: 'M16 50h8v84a6 6 0 0 1-12 0V58a8 8 0 0 1 4-8z' },
+  { part: 'arm', d: 'M96 50h8a8 8 0 0 1 4 8v76a6 6 0 0 1-12 0z' },
+  { part: 'leg', d: 'M34 136h22v74a7 7 0 0 1-7 7h-8a7 7 0 0 1-7-7z' },
+  { part: 'leg', d: 'M64 136h22v74a7 7 0 0 1-7 7h-8a7 7 0 0 1-7-7z' },
+];
+
+function bodySvg(onTap) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 120 222');
+  svg.setAttribute('class', 'body-svg');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const r of BODY_REGIONS) {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', r.d);
+    p.setAttribute('class', 'body-region');
+    p.dataset.part = r.part;
+    p.addEventListener('click', () => onTap(r.part));
+    svg.append(p);
+  }
+  return svg;
+}
+
+const KEY_ROWS = [
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+  ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
+];
+
+export class AnswerPanel {
+  /**
+   * @param {HTMLElement} root
+   * @param {object} h
+   * @param {(answer: {kind, value, text, urgent?: boolean}) => void} h.onAnswer
+   * @param {(reason: string) => void} h.onUrgent
+   * @param {() => void} h.onReplay  replay the current question's signs
+   */
+  constructor(root, h) {
+    this.h = h;
+    this.root = root;
+    this.pack = null;
+    this.question = null;
+    this.mode = 'picture';
+    this.selected = [];        // [{ id, label, urgent? }]
+    this.flagged = new Set();  // urgent reasons already raised for this selection
+
+    root.classList.add('answer-panel');
+
+    // Heading and current question
+    this.qText = el('p', { className: 'answer-q' });
+    const head = el('div', { className: 'answer-head' }, [
+      el('h3', { className: 'pane-sub', textContent: 'Your answer' }),
+      this.qText,
+    ]);
+
+    // YES / NO / I don't know
+    this.yesNo = el('div', { className: 'yesno', hidden: true }, this.yesNoButtons('yesno-btn'));
+
+    // Picture board | Type
+    this.segPicture = el('button', { type: 'button', className: 'seg', 'aria-pressed': 'true', textContent: 'Picture board' });
+    this.segType = el('button', { type: 'button', className: 'seg', 'aria-pressed': 'false', textContent: 'Type' });
+    this.segPicture.addEventListener('click', () => this.setMode('picture'));
+    this.segType.addEventListener('click', () => this.setMode('type'));
+    const seg = el('div', { className: 'segmented segmented-wide', role: 'group', 'aria-label': 'How to answer' }, [this.segPicture, this.segType]);
+
+    this.pictureView = el('div', { className: 'picture-view' });
+    this.typeView = this.buildTypeView();
+    this.typeView.hidden = true;
+
+    this.sent = el('p', { className: 'sent-note', 'aria-live': 'polite', hidden: true });
+
+    root.replaceChildren(head, this.yesNo, seg, this.pictureView, this.typeView, this.sent);
+    this.setQuestion(null);
+  }
+
+  yesNoButtons(cls) {
+    const make = (value, text, extra) => {
+      const b = el('button', { type: 'button', className: `btn ${cls} ${extra}` }, [el('span', { textContent: text })]);
+      b.addEventListener('click', () => this.send({ kind: 'yesno', value, text }));
+      return b;
+    };
+    return [
+      make('YES', 'YES', 'is-yes'),
+      make('NO', 'NO', 'is-no'),
+      make('DONT_KNOW', "I don't know", 'is-unknown'),
+    ];
+  }
+
+  /* ---------------------------------------------------------------- Public */
+
+  setPack(pack) {
+    if (pack === this.pack) return;
+    this.pack = pack;
+    this.selected = [];
+    this.flagged.clear();
+    this.buildPictureView();
+    this.renderSuggestions();
+  }
+
+  /** The question the answer is for (a pack entry), or null for a free answer. */
+  setQuestion(entry) {
+    this.question = entry && entry.type !== 'phrase' ? entry : null;
+    this.qText.textContent = this.question ? this.question.text : 'Tap a picture or type to tell staff something.';
+    this.typeQ.textContent = this.question ? this.question.text : 'Type what you want to say';
+    this.typeReplay.hidden = !this.question;
+    const yesno = this.question?.type === 'yesno';
+    this.yesNo.hidden = !yesno;
+    this.typeQuick.hidden = yesno; // the big row above already offers them
+    if (this.question) this.setMode(['open', 'number'].includes(this.question.type) ? 'type' : 'picture');
+  }
+
+  setMode(mode) {
+    this.mode = mode;
+    this.segPicture.setAttribute('aria-pressed', String(mode === 'picture'));
+    this.segType.setAttribute('aria-pressed', String(mode === 'type'));
+    this.pictureView.hidden = mode !== 'picture';
+    this.typeView.hidden = mode !== 'type';
+  }
+
+  reset() {
+    this.question = null;
+    this.selected = [];
+    this.flagged.clear();
+    this.typeBox.value = '';
+    this.renderSelection();
+    this.renderSuggestions();
+    this.sent.hidden = true;
+    this.setQuestion(null);
+    this.setMode('picture');
+  }
+
+  /* ---------------------------------------------------------------- Sending */
+
+  send(answer) {
+    this.h.onAnswer(answer);
+    clearTimeout(this.sentTimer);
+    this.sent.hidden = false;
+    this.sent.replaceChildren(icon('check'), el('span', { textContent: `Sent to staff: ${answer.text}` }));
+    this.sentTimer = setTimeout(() => { this.sent.hidden = true; }, 4000);
+  }
+
+  /* ---------------------------------------------------------------- Picture board */
+
+  buildPictureView() {
+    const board = this.pack.board;
+    this.tileButtons = new Map();
+    const parts = [];
+
+    parts.push(el('h4', { className: 'board-title', textContent: board.title }));
+
+    if (board.bodyParts?.length) {
+      this.bodySvgEl = bodySvg((part) => this.toggle(board.bodyParts.find((b) => b.id === part)));
+      const buttons = board.bodyParts.map((p) => this.tileButton(p, 'body-btn'));
+      parts.push(
+        el('div', { className: 'body-board' }, [
+          this.bodySvgEl,
+          el('div', { className: 'body-side' }, [
+            el('p', { className: 'board-sub', textContent: board.bodyTitle || 'Where?' }),
+            el('div', { className: 'body-buttons' }, buttons),
+          ]),
+        ]),
+      );
+    } else {
+      this.bodySvgEl = null;
+    }
+
+    parts.push(el('p', { className: 'board-sub', textContent: board.itemsTitle || '' }));
+    parts.push(el('div', { className: 'tile-board' }, board.items.map((item) => this.tileButton(item, 'board-tile'))));
+
+    this.chips = el('div', { className: 'chip-row selected-chips', 'aria-label': 'Chosen', 'aria-live': 'polite' });
+    this.doneBtn = el('button', { type: 'button', className: 'btn btn-primary btn-xl', disabled: true }, [icon('check'), el('span', { textContent: 'Done — send to staff' })]);
+    this.doneBtn.addEventListener('click', () => this.sendPictures());
+    parts.push(el('div', { className: 'board-footer' }, [this.chips, this.doneBtn]));
+
+    this.pictureView.replaceChildren(...parts);
+    this.renderSelection();
+  }
+
+  tileButton(item, cls) {
+    const children = item.picture
+      ? [picture(item.picture), el('span', { className: 'tile-label', textContent: item.label })]
+      : [el('span', { textContent: item.label })];
+    const b = el('button', {
+      type: 'button',
+      className: `${cls}${item.urgent ? ' is-urgent' : ''}`,
+      'aria-pressed': 'false',
+    }, children);
+    b.addEventListener('click', () => this.toggle(item));
+    this.tileButtons.set(item.id, b);
+    return b;
+  }
+
+  toggle(item) {
+    if (!item) return;
+    const i = this.selected.findIndex((s) => s.id === item.id);
+    if (i >= 0) this.selected.splice(i, 1);
+    else this.selected.push(item);
+    this.renderSelection();
+    this.checkUrgent();
+  }
+
+  checkUrgent() {
+    const ids = new Set(this.selected.map((s) => s.id));
+    const reasons = [];
+    for (const s of this.selected) if (s.urgent) reasons.push(s.urgent);
+    for (const rule of this.pack.urgentRules || []) {
+      if (rule.when.every((id) => ids.has(id))) reasons.push(rule.reason);
+    }
+    for (const r of reasons) {
+      if (!this.flagged.has(r)) {
+        this.flagged.add(r);
+        this.h.onUrgent(r);
+      }
+    }
+  }
+
+  renderSelection() {
+    if (!this.chips) return;
+    const ids = new Set(this.selected.map((s) => s.id));
+    for (const [id, b] of this.tileButtons) b.setAttribute('aria-pressed', String(ids.has(id)));
+    if (this.bodySvgEl) {
+      for (const r of this.bodySvgEl.querySelectorAll('.body-region')) r.classList.toggle('is-selected', ids.has(r.dataset.part));
+    }
+    this.chips.replaceChildren(
+      ...this.selected.map((s) => {
+        const remove = el('button', { type: 'button', className: 'chip-remove', 'aria-label': `Remove ${s.label}` }, [icon('close', 'icon icon-sm')]);
+        remove.addEventListener('click', () => this.toggle(s));
+        return el('span', { className: `chip chip-input${s.urgent ? ' is-urgent' : ''}` }, [el('span', { textContent: s.label }), remove]);
+      }),
+    );
+    this.chips.hidden = this.selected.length === 0;
+    this.doneBtn.disabled = this.selected.length === 0;
+  }
+
+  sendPictures() {
+    if (!this.selected.length) return;
+    const labels = this.selected.map((s) => s.label);
+    const urgent = this.flagged.size > 0;
+    this.send({ kind: 'picture', value: labels, text: labels.join(', '), urgent });
+    this.selected = [];
+    this.flagged.clear();
+    this.renderSelection();
+  }
+
+  /* ---------------------------------------------------------------- Typing board */
+
+  buildTypeView() {
+    this.typeQ = el('p', { className: 'type-q' });
+    this.typeReplay = el('button', { type: 'button', className: 'btn btn-tonal' }, [icon('replay'), el('span', { textContent: 'Replay' })]);
+    this.typeReplay.addEventListener('click', () => this.h.onReplay());
+
+    this.typeBox = el('textarea', {
+      id: 'type-box',
+      className: 'type-box',
+      rows: 2,
+      placeholder: 'Type your answer',
+      autocomplete: 'off',
+      spellcheck: false,
+    });
+    this.typeBox.setAttribute('autocapitalize', 'sentences');
+    // On touch screens use our big keyboard instead of the device keyboard.
+    if (window.matchMedia('(pointer: coarse)').matches) this.typeBox.setAttribute('inputmode', 'none');
+    this.typeBox.addEventListener('input', () => this.renderSuggestions());
+    this.typeBox.addEventListener('click', () => this.renderSuggestions());
+    this.typeBox.addEventListener('keyup', (e) => { if (e.key.startsWith('Arrow')) this.renderSuggestions(); });
+    this.typeBox.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.sendTyped(); }
+    });
+
+    this.typeQuick = el('div', { className: 'yesno yesno-small' }, this.yesNoButtons('yesno-btn'));
+    this.suggestions = el('div', { className: 'chip-row suggestions', 'aria-label': 'Word suggestions' });
+
+    const keyboard = el('div', { className: 'keyboard', role: 'group', 'aria-label': 'On-screen keyboard' }, [
+      ...KEY_ROWS.map((row, r) => el('div', { className: 'key-row' },
+        row.map((k) => this.key(k, k, () => this.insert(r === 0 ? k : k.toLowerCase()))))),
+      el('div', { className: 'key-row' }, [
+        this.key('Space', null, () => this.insert(' '), 'key-space'),
+        this.key('Delete', null, () => this.backspace(), 'key-wide', 'arrow-left'),
+      ]),
+    ]);
+
+    this.sendBtn = el('button', { type: 'button', className: 'btn btn-primary btn-xl' }, [icon('arrow-right'), el('span', { textContent: 'Send to staff' })]);
+    this.sendBtn.addEventListener('click', () => this.sendTyped());
+    const toPictures = el('button', { type: 'button', className: 'btn btn-ghost' }, [el('span', { textContent: 'Picture board' })]);
+    toPictures.addEventListener('click', () => this.setMode('picture'));
+
+    return el('div', { className: 'type-view' }, [
+      el('div', { className: 'type-head' }, [this.typeQ, this.typeReplay]),
+      el('label', { className: 't-title-md', htmlFor: 'type-box', textContent: 'Type your answer' }),
+      this.typeBox,
+      this.typeQuick,
+      this.suggestions,
+      keyboard,
+      el('div', { className: 'type-footer' }, [this.sendBtn, toPictures]),
+    ]);
+  }
+
+  key(label, aria, fn, cls = '', iconId = null) {
+    const b = el('button', { type: 'button', className: `key ${cls}` }, iconId
+      ? [icon(iconId), el('span', { textContent: label })]
+      : [el('span', { textContent: label })]);
+    if (aria && aria !== label) b.setAttribute('aria-label', aria);
+    // Keep focus (and the caret) where it is when tapping keys.
+    b.addEventListener('pointerdown', (e) => e.preventDefault());
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  insert(text) {
+    const t = this.typeBox;
+    let { selectionStart: s, selectionEnd: e, value } = t;
+    // Capitalise the first letter of the answer.
+    if (s === 0 && /[a-z]/.test(text) && !value.slice(0, s).trim()) text = text.toUpperCase();
+    t.setRangeText(text, s, e, 'end');
+    this.renderSuggestions();
+  }
+
+  backspace() {
+    const t = this.typeBox;
+    const { selectionStart: s, selectionEnd: e } = t;
+    if (s !== e) t.setRangeText('', s, e, 'end');
+    else if (s > 0) t.setRangeText('', s - 1, s, 'end');
+    this.renderSuggestions();
+  }
+
+  currentWord() {
+    const before = this.typeBox.value.slice(0, this.typeBox.selectionStart);
+    const m = before.match(/([A-Za-z']+)$/);
+    return m ? m[1] : '';
+  }
+
+  renderSuggestions() {
+    if (!this.suggestions) return;
+    const word = this.currentWord().toLowerCase();
+    const vocab = this.pack?.vocabulary || [];
+    const list = word
+      ? vocab.filter((v) => v.toLowerCase().startsWith(word) && v.toLowerCase() !== word).slice(0, 6)
+      : [];
+    this.suggestions.replaceChildren(...list.map((v) => {
+      const b = el('button', { type: 'button', className: 'chip' }, [el('span', { textContent: v })]);
+      b.addEventListener('pointerdown', (e) => e.preventDefault());
+      b.addEventListener('click', () => this.useSuggestion(v));
+      return b;
+    }));
+    this.suggestions.hidden = list.length === 0;
+    this.sendBtn.disabled = !this.typeBox.value.trim();
+  }
+
+  useSuggestion(word) {
+    const t = this.typeBox;
+    const partial = this.currentWord();
+    const end = t.selectionStart;
+    const start = end - partial.length;
+    const atStart = !t.value.slice(0, start).trim();
+    const text = atStart ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+    t.setRangeText(`${text} `, start, end, 'end');
+    this.renderSuggestions();
+  }
+
+  sendTyped() {
+    const text = this.typeBox.value.trim();
+    if (!text) return;
+    this.send({ kind: 'text', value: text, text });
+    this.typeBox.value = '';
+    this.renderSuggestions();
+  }
+}
