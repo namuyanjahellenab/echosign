@@ -7,6 +7,7 @@ import { SignPlayer } from './signs.js';
 import { AnswerPanel, NumberAnswer, ChoiceBoard, withUnit } from './boards.js';
 import { speak, canSpeak, stopSpeaking } from './speech.js';
 import { stepRoute, findQuestion, answerUrgency } from './packs/index.js';
+import { currentRecognition } from './ml/recognise.js';
 
 const AUTO_NEXT_MS = 1500; // form: pause before asking the next question, so the person sees "Sent"
 
@@ -20,12 +21,37 @@ export function initVisit({ session, getPack, onEndRequested }) {
   let autoNext = 0;
   let recapAsked = false;
 
-  const player = new SignPlayer($('#visit-player'), { idleText: 'Signs show here.' });
+  // Sign tracking pauses while a sign clip plays (never both at full rate).
+  const player = new SignPlayer($('#visit-player'), {
+    idleText: 'Signs show here.',
+    onPlay: () => panel.pauseSign(),
+    onFinish: () => panel.resumeSign(),
+  });
   const panel = new AnswerPanel($('#visit-answer'), {
     onAnswer: (a) => receive(a),
     onUrgent: raiseUrgent,
     onReplay: () => player.replay(),
+    onSigning: (on) => {
+      const note = $('#visit-signing');
+      note.hidden = !on;
+      if (on) note.querySelector('span').textContent = `${personCap()} is signing…`;
+    },
   });
+
+  /* ---- sign answers: on only when a ready model exists (js/ml/readiness.js) ---- */
+  async function refreshRecognition() {
+    let st = null;
+    try { st = await currentRecognition(); } catch { st = null; }
+    const was = panel.recog;
+    panel.setRecognition(st?.on ? st : null);
+    const changed = (was?.on || false) !== (st?.on || false) || [...(was?.ready || [])].join() !== [...(st?.ready || [])].join() || was?.testing !== st?.testing;
+    if (changed && step && current && step.kind !== 'summary' && !$('#visit-answer').hidden) setToolFor(current);
+  }
+  window.addEventListener('echosign:model', refreshRecognition);
+  // Never leave the camera on in the background.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) panel.stopSign(); });
+  window.addEventListener('pagehide', () => panel.stopSign());
+  window.addEventListener('echosign:pref', (e) => { if (e.detail.name === 'testingMode') refreshRecognition(); });
   const numberAns = new NumberAnswer($('#visit-number'), {
     onAnswer: (a) => receive(a),
     onConfirmShown: () => pack.confirm && player.play({ glosses: pack.confirm.gloss, text: pack.confirm.text }),
@@ -94,6 +120,7 @@ export function initVisit({ session, getPack, onEndRequested }) {
   }
 
   function showTool(which) {
+    if (which !== 'answer') panel.stopSign(); // release the camera
     $('#visit-answer').hidden = which !== 'answer';
     $('#visit-number').hidden = which !== 'number';
     $('#visit-choice').hidden = which !== 'choice';
@@ -179,8 +206,9 @@ export function initVisit({ session, getPack, onEndRequested }) {
 
   function answerCard(a, label = `${personCap()} answered`) {
     if (!a) return null;
+    const via = a.via === 'sign' && !a.edited ? ` · via sign, ${Math.round((a.confidence || 0) * 100)}%${a.testing ? ' (testing)' : ''}` : '';
     const card = el('div', { className: `answer-card${a.urgent ? ' is-urgent' : ''}${a.value === 'YES' ? ' is-yes' : ''}` }, [
-      el('p', { className: 't-label-md answer-who', textContent: a.edited ? 'Edited by staff' : a.kind === 'staff' ? 'Entered by staff' : label }),
+      el('p', { className: 't-label-md answer-who', textContent: a.edited ? 'Edited by staff' : a.kind === 'staff' ? 'Entered by staff' : `${label}${via}` }),
       el('p', { className: 'answer-value', textContent: a.text }),
     ]);
     if (canSpeak) {
@@ -535,6 +563,7 @@ export function initVisit({ session, getPack, onEndRequested }) {
       clearTimeout(autoNext);
       player.reset();
       panel.reset();
+      $('#visit-signing').hidden = true;
       current = null;
       step = null;
       recapAsked = false;
@@ -552,6 +581,7 @@ export function initVisit({ session, getPack, onEndRequested }) {
       session.begin(p.id);
       pack = p;
       panel.setPack(pack);
+      refreshRecognition();
 
       const target = pack.steps.find((s) => s.id === stepId) || pack.steps[0];
       const blocked = blockingStep(target);
@@ -590,6 +620,8 @@ export function initVisit({ session, getPack, onEndRequested }) {
     },
     leave() {
       clearTimeout(autoNext);
+      panel.stopSign(); // release the camera
+      $('#visit-signing').hidden = true;
     },
   };
 }

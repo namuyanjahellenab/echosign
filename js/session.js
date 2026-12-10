@@ -86,6 +86,8 @@ export function editAnswer(questionId, text, question = null) {
     value: text,
     text,
     edited: true,
+    via: null,
+    confidence: null,
     at: Date.now(),
   };
   s.answers[questionId] = entry;

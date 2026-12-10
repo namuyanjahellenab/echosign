@@ -176,6 +176,7 @@ export class SignPlayer {
     this.english.hidden = true;
     this.chips.replaceChildren();
     this.replayBtn.disabled = true;
+    this.opts.onFinish?.(null); // stopped: anything waiting for the clip can go on
   }
 
   /* ---- internals ---- */

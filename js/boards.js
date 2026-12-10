@@ -1,6 +1,8 @@
 // Answer tools for the Deaf person: YES / NO / I don't know, picture board and typing board.
 // Answers go to the caller through onAnswer; nothing is stored here.
 import { el, icon } from './ui.js';
+import { SignAnswer } from './sign-answer.js';
+import { expectedAnswers } from './ml/recognise.js';
 
 const PICS = './assets/pictures/board.svg';
 
@@ -78,25 +80,71 @@ export class AnswerPanel {
     // YES / NO / I don't know
     this.yesNo = el('div', { className: 'yesno', hidden: true }, this.yesNoButtons('yesno-btn'));
 
-    // Picture board | Type
+    // Sign | Picture board | Type
+    this.segSign = el('button', { type: 'button', className: 'seg', 'aria-pressed': 'false', textContent: 'Sign', hidden: true });
     this.segPicture = el('button', { type: 'button', className: 'seg', 'aria-pressed': 'true', textContent: 'Picture board' });
     this.segType = el('button', { type: 'button', className: 'seg', 'aria-pressed': 'false', textContent: 'Type' });
+    this.segSign.addEventListener('click', () => this.setMode('sign'));
     this.segPicture.addEventListener('click', () => this.setMode('picture'));
     this.segType.addEventListener('click', () => this.setMode('type'));
-    const seg = el('div', { className: 'segmented segmented-wide', role: 'group', 'aria-label': 'How to answer' }, [this.segPicture, this.segType]);
+    const seg = el('div', { className: 'segmented segmented-wide', role: 'group', 'aria-label': 'How to answer' }, [this.segSign, this.segPicture, this.segType]);
     this.seg = seg;
     this.modes = ['picture', 'type'];
     this.maxSelect = Infinity;
+    this.recog = null; // sign recognition state (js/ml/readiness.js), set by the host
 
+    this.signView = el('div', { className: 'sign-view', hidden: true });
+    this.signer = new SignAnswer(this.signView, {
+      onAnswer: (e, p) => this.sendSigned(e, p),
+      onFallback: (why) => this.signFallback(why),
+      onSigning: (on) => h.onSigning?.(on),
+    });
     this.pictureView = el('div', { className: 'picture-view' });
     this.typeView = this.buildTypeView();
     this.typeView.hidden = true;
 
     this.sent = el('p', { className: 'sent-note', 'aria-live': 'polite', hidden: true });
 
-    root.replaceChildren(head, this.yesNo, seg, this.pictureView, this.typeView, this.sent);
+    root.replaceChildren(head, this.yesNo, seg, this.signView, this.pictureView, this.typeView, this.sent);
     this.setQuestion(null);
   }
+
+  /* ---------------------------------------------------------------- Sign answers */
+
+  /** Recognition state from currentRecognition() (or null when off). Applies from the next question. */
+  setRecognition(state) {
+    this.recog = state;
+  }
+
+  sendSigned(e, p) {
+    const base = { via: 'sign', confidence: Math.round(p * 100) / 100, testing: !!this.recog?.testing };
+    if (e.gloss === 'YES' || e.gloss === 'NO') {
+      this.send({ ...base, kind: 'yesno', value: e.value, text: e.value });
+    } else if (typeof e.value === 'number') {
+      this.send({ ...base, kind: 'number', value: e.value, text: withUnit(e.value, this.question) });
+    } else {
+      if (e.item?.urgent && !this.flagged.has(e.item.urgent)) { this.flagged.add(e.item.urgent); this.h.onUrgent(e.item.urgent); }
+      this.send({ ...base, kind: 'picture', value: [e.label], text: e.label, urgent: !!e.item?.urgent });
+    }
+  }
+
+  /** 2 misses, or the camera cannot be used: answer another way for this question. */
+  signFallback(why) {
+    this.modes = this.modes.filter((m) => m !== 'sign');
+    this.signer.stop();
+    this.signNote = why === 'misses'
+      ? (this.question?.type === 'yesno' ? 'Please use the YES / NO buttons.' : 'Please use the picture board.')
+      : '';
+    this.setMode(this.modes[0] || null);
+    if (this.signNote) {
+      this.sent.hidden = false;
+      this.sent.replaceChildren(icon('hand'), el('span', { textContent: this.signNote }));
+    }
+  }
+
+  pauseSign() { this.signer.pause(); }
+  resumeSign() { this.signer.resume(); }
+  stopSign() { this.signer.stop(); }
 
   yesNoButtons(cls) {
     const make = (value, text, extra) => {
@@ -130,6 +178,15 @@ export class AnswerPanel {
   setQuestion(entry, opts = {}) {
     this.question = entry && entry.type !== 'phrase' ? entry : null;
     this.modes = opts.modes || ['picture', 'type'];
+
+    // Sign comes first when recognition is on and at least 2 of this question's answers are
+    // signs the model is ready for. Otherwise it is not offered at all.
+    const enabled = this.recog?.on ? expectedAnswers(this.question, this.pack).filter((e) => this.recog.ready.has(e.gloss)) : [];
+    const signOk = enabled.length >= 2;
+    if (signOk) {
+      this.modes = ['sign', ...this.modes];
+      this.signer.setExpected(enabled, { testing: this.recog.testing });
+    }
     this.maxSelect = opts.maxSelect || Infinity;
     this.qText.textContent = this.question ? this.question.text : 'Tap a picture or type to tell staff something.';
     this.typeQ.textContent = this.question ? this.question.text : 'Type what you want to say';
@@ -142,7 +199,8 @@ export class AnswerPanel {
     if (this.doneLabel) this.doneLabel.textContent = Number.isFinite(this.maxSelect) ? `Done — send to staff (up to ${this.maxSelect})` : 'Done — send to staff';
 
     let mode = this.mode;
-    if (this.question?.answerWith) mode = this.question.answerWith;
+    if (signOk) mode = 'sign';
+    else if (this.question?.answerWith) mode = this.question.answerWith;
     else if (this.question) mode = ['open', 'number'].includes(this.question.type) ? 'type' : 'picture';
     if (!this.modes.includes(mode)) mode = this.modes[0] || null;
     this.setMode(mode);
@@ -151,13 +209,20 @@ export class AnswerPanel {
   setMode(mode) {
     this.mode = mode;
     this.seg.hidden = this.modes.length < 2;
-    this.segPicture.setAttribute('aria-pressed', String(mode === 'picture'));
-    this.segType.setAttribute('aria-pressed', String(mode === 'type'));
+    for (const [m, b] of [['sign', this.segSign], ['picture', this.segPicture], ['type', this.segType]]) {
+      b.hidden = !this.modes.includes(m);
+      b.setAttribute('aria-pressed', String(mode === m));
+    }
+    this.seg.dataset.count = String(this.modes.length);
+    this.signView.hidden = mode !== 'sign';
     this.pictureView.hidden = mode !== 'picture';
     this.typeView.hidden = mode !== 'type';
+    // The camera runs only while answering by Sign.
+    if (mode === 'sign') this.signer.show(); else this.signer.stop();
   }
 
   reset() {
+    this.signer.reset();
     this.question = null;
     this.selected = [];
     this.flagged.clear();

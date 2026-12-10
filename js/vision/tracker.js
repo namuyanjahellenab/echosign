@@ -255,7 +255,13 @@ export class Tracker {
     try { await this.video.play(); } catch { /* autoplay of a muted camera is allowed; ignore */ }
 
     const mod = await models;
-    if (token !== this.startToken) { this.stop(); return false; }
+    if (token !== this.startToken) {
+      // Stopped (and maybe started again) while the models loaded: release only this start's
+      // camera. Calling stop() here would also cut off the newer start.
+      cam.stream.getTracks().forEach((t) => t.stop());
+      if (this.stream === cam.stream) this.stream = null;
+      return false;
+    }
     if (mod.err) {
       this.stop();
       this.onState({ state: 'error', message: `Sign tracking could not start: ${mod.err.message || mod.err}` });

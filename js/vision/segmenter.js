@@ -111,11 +111,12 @@ export class Segmenter {
 
     if (this.state === 'idle') {
       this.buffer.push(frame);
-      while (this.buffer.length && (t - this.buffer[0].t) / 1000 > c.preRoll + 0.5) this.buffer.shift();
+      // Keep at least the start streak's frames, also on slow devices (few frames a second).
+      while (this.buffer.length > c.startFrames && (t - this.buffer[0].t) / 1000 > c.preRoll + 0.5) this.buffer.shift();
       this.streak = raised && moving ? this.streak + 1 : 0;
       if (this.streak >= c.startFrames) {
         // The sign began at the first frame of the streak; keep a little from before it.
-        const first = this.buffer[this.buffer.length - c.startFrames].t;
+        const first = this.buffer[Math.max(0, this.buffer.length - c.startFrames)].t;
         this.startT = first;
         this.frames = this.buffer.filter((f) => f.t >= first - c.preRoll * 1000);
         this.buffer = [];

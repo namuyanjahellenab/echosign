@@ -149,3 +149,10 @@ test('segmenter: manual Start / Stop overrides detection', () => {
   assert(events.length === 1 && events[0].manual, 'manual capture not reported');
   assert(events[0].frames.length === 20, `got ${events[0].frames.length} frames`);
 });
+
+test('segmenter: works at 3 frames a second (slow devices)', () => {
+  const ends = [];
+  const seg = new Segmenter({ onEnd: (r) => ends.push(r) });
+  for (const f of signSequence({ fps: 3, rest: 1.5, sign: 2, after: 1.5 })) seg.push(f);
+  assert(ends.length === 1, `found ${ends.length} signs`);
+});
