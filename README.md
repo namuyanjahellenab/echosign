@@ -13,7 +13,7 @@ There are two guided flows: a **clinic visit** (reception, triage, visit summary
 always on screen. Urgent answers (chest pain, bleeding, "not safe"…) raise a red banner for
 staff.
 
-**Live app:** https://&lt;your-username&gt;.github.io/echosign-web/ (set up in the publishing step)
+**Live app:** https://namuyanjahellenab.github.io/echosign/
 
 ## What it does not do
 
