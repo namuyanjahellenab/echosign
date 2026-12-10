@@ -203,6 +203,59 @@
         </div>
       </section>
 
+      <!-- Visit flow (clinic and hotel): #visit/<step id> -->
+      <section class="screen screen-wide" data-route="visit" aria-labelledby="visit-title" hidden>
+        <div class="screen-bar">
+          <a class="btn btn-ghost" href="#home">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
+            <span>Home</span>
+          </a>
+          <h1 id="visit-title" class="t-title-lg" tabindex="-1">Clinic visit</h1>
+          <button id="visit-swap" class="btn btn-tonal swap-btn" type="button" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#swap"></use></svg>
+            <span id="visit-swap-label">Show patient</span>
+          </button>
+        </div>
+
+        <nav id="visit-steps" class="flow-steps" aria-label="Visit steps"></nav>
+
+        <div id="visit-panes" class="panes" data-focus="staff">
+          <section class="pane pane-patient" aria-labelledby="visit-patient-label">
+            <h2 id="visit-patient-label" class="pane-label">For the patient</h2>
+            <div class="patient-body">
+              <div id="visit-player"></div>
+              <div class="patient-tools">
+                <div id="visit-answer"></div>
+                <div id="visit-number" hidden></div>
+                <div id="visit-choice" hidden></div>
+                <div id="visit-recap" class="recap-view" hidden></div>
+                <p id="visit-sent" class="sent-note" hidden aria-live="polite"></p>
+              </div>
+            </div>
+          </section>
+          <section class="pane pane-staff" aria-labelledby="visit-staff-label">
+            <h2 id="visit-staff-label" class="pane-label">Staff</h2>
+            <div id="visit-staff" class="staff-body"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Session cleared -->
+      <section class="screen" data-route="cleared" aria-labelledby="cleared-title" hidden>
+        <div class="cleared">
+          <div class="cleared-check">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#check"></use></svg>
+          </div>
+          <h1 id="cleared-title" class="t-display" tabindex="-1">Visit ended</h1>
+          <p class="t-title-lg">All information from this visit has been erased.</p>
+          <p id="cleared-timeout" class="t-body-lg muted" hidden>It was cleared after 10 minutes without activity.</p>
+          <a class="btn btn-primary btn-xl cleared-home" href="#home">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
+            <span>Back to home</span>
+          </a>
+        </div>
+      </section>
+
       <!-- Sign clips checklist -->
       <section class="screen screen-wide" data-route="clips" aria-labelledby="clips-title" hidden>
         <div class="screen-bar">
@@ -332,6 +385,37 @@
 
     </main>
   </div>
+
+  <!-- In-page dialogs (no window.confirm) -->
+  <dialog id="end-dialog" class="dialog" aria-labelledby="end-title" aria-describedby="end-text">
+    <h2 id="end-title" class="t-headline-md">End this visit?</h2>
+    <p id="end-text" class="t-body-lg">All information from this visit will be erased. This cannot be undone.</p>
+    <div class="dialog-actions">
+      <button id="end-cancel" class="btn btn-tonal" type="button">Cancel</button>
+      <button id="end-confirm" class="btn btn-danger" type="button">
+        <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#erase"></use></svg>
+        <span id="end-confirm-label">End visit and erase</span>
+      </button>
+    </div>
+  </dialog>
+
+  <dialog id="edit-dialog" class="dialog" aria-labelledby="edit-title">
+    <form id="edit-form" method="dialog" class="dialog-form">
+      <h2 id="edit-title" class="t-headline-md">Edit answer</h2>
+      <label for="edit-input" class="t-title-md">Answer</label>
+      <input id="edit-input" class="text-input" type="text" autocomplete="off" spellcheck="false">
+      <div class="dialog-actions">
+        <button id="edit-cancel" class="btn btn-tonal" type="button">Cancel</button>
+        <button class="btn btn-primary" type="submit" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="idle-dialog" class="dialog" aria-labelledby="idle-title" aria-describedby="idle-text">
+    <h2 id="idle-title" class="t-headline">Still there?</h2>
+    <p id="idle-text" class="t-title-lg">This visit will be cleared in <span id="idle-count" class="idle-count">30</span> seconds.</p>
+    <button id="idle-keep" class="btn btn-primary btn-xl" type="button">Keep going</button>
+  </dialog>
 
   <script type="module" src="./js/app.js"></script>
 </body>

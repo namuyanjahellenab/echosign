@@ -28,6 +28,11 @@ export function el(tag, props = {}, children = []) {
   return node;
 }
 
+/** replaceChildren that skips null/false (plain replaceChildren would print "null"). */
+export function fill(node, ...children) {
+  node.replaceChildren(...children.filter((c) => c != null && c !== false));
+}
+
 export const timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
 export const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

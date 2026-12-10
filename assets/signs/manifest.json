@@ -35,6 +35,11 @@
           "pack": "clinic",
           "id": "recap",
           "text": "Let me check your answers"
+        },
+        {
+          "pack": "hotel",
+          "id": "recap",
+          "text": "Let me check your answers"
         }
       ]
     },
@@ -119,6 +124,11 @@
           "pack": "clinic",
           "id": "recap",
           "text": "Let me check your answers"
+        },
+        {
+          "pack": "hotel",
+          "id": "recap",
+          "text": "Let me check your answers"
         }
       ]
     },
@@ -151,6 +161,11 @@
       "usedBy": [
         {
           "pack": "clinic",
+          "id": "confirm",
+          "text": "Is this correct?"
+        },
+        {
+          "pack": "hotel",
           "id": "confirm",
           "text": "Is this correct?"
         }
@@ -961,6 +976,11 @@
       "usedBy": [
         {
           "pack": "clinic",
+          "id": "recap",
+          "text": "Let me check your answers"
+        },
+        {
+          "pack": "clinic",
           "id": "name",
           "text": "What is your name?"
         },
@@ -970,14 +990,14 @@
           "text": "How old are you?"
         },
         {
-          "pack": "clinic",
-          "id": "recap",
-          "text": "Let me check your answers"
-        },
-        {
           "pack": "hotel",
           "id": "room-ready",
           "text": "Your room is ready"
+        },
+        {
+          "pack": "hotel",
+          "id": "recap",
+          "text": "Let me check your answers"
         },
         {
           "pack": "hotel",

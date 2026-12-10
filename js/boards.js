@@ -84,6 +84,9 @@ export class AnswerPanel {
     this.segPicture.addEventListener('click', () => this.setMode('picture'));
     this.segType.addEventListener('click', () => this.setMode('type'));
     const seg = el('div', { className: 'segmented segmented-wide', role: 'group', 'aria-label': 'How to answer' }, [this.segPicture, this.segType]);
+    this.seg = seg;
+    this.modes = ['picture', 'type'];
+    this.maxSelect = Infinity;
 
     this.pictureView = el('div', { className: 'picture-view' });
     this.typeView = this.buildTypeView();
@@ -119,20 +122,35 @@ export class AnswerPanel {
     this.renderSuggestions();
   }
 
-  /** The question the answer is for (a pack entry), or null for a free answer. */
-  setQuestion(entry) {
+  /**
+   * The question the answer is for (a pack entry), or null for a free answer.
+   * opts.modes     which of 'picture' and 'type' to offer (default both; [] = YES/NO only)
+   * opts.maxSelect most picture-board choices allowed (default no limit)
+   */
+  setQuestion(entry, opts = {}) {
     this.question = entry && entry.type !== 'phrase' ? entry : null;
+    this.modes = opts.modes || ['picture', 'type'];
+    this.maxSelect = opts.maxSelect || Infinity;
     this.qText.textContent = this.question ? this.question.text : 'Tap a picture or type to tell staff something.';
     this.typeQ.textContent = this.question ? this.question.text : 'Type what you want to say';
     this.typeReplay.hidden = !this.question;
     const yesno = this.question?.type === 'yesno';
     this.yesNo.hidden = !yesno;
     this.typeQuick.hidden = yesno; // the big row above already offers them
-    if (this.question) this.setMode(['open', 'number'].includes(this.question.type) ? 'type' : 'picture');
+    this.seg.hidden = this.modes.length < 2;
+    if (this.selected.length > this.maxSelect) { this.selected.length = this.maxSelect; this.renderSelection(); }
+    if (this.doneLabel) this.doneLabel.textContent = Number.isFinite(this.maxSelect) ? `Done — send to staff (up to ${this.maxSelect})` : 'Done — send to staff';
+
+    let mode = this.mode;
+    if (this.question?.answerWith) mode = this.question.answerWith;
+    else if (this.question) mode = ['open', 'number'].includes(this.question.type) ? 'type' : 'picture';
+    if (!this.modes.includes(mode)) mode = this.modes[0] || null;
+    this.setMode(mode);
   }
 
   setMode(mode) {
     this.mode = mode;
+    this.seg.hidden = this.modes.length < 2;
     this.segPicture.setAttribute('aria-pressed', String(mode === 'picture'));
     this.segType.setAttribute('aria-pressed', String(mode === 'type'));
     this.pictureView.hidden = mode !== 'picture';
@@ -190,9 +208,11 @@ export class AnswerPanel {
     parts.push(el('div', { className: 'tile-board' }, board.items.map((item) => this.tileButton(item, 'board-tile'))));
 
     this.chips = el('div', { className: 'chip-row selected-chips', 'aria-label': 'Chosen', 'aria-live': 'polite' });
-    this.doneBtn = el('button', { type: 'button', className: 'btn btn-primary btn-xl', disabled: true }, [icon('check'), el('span', { textContent: 'Done — send to staff' })]);
+    this.doneLabel = el('span', { textContent: 'Done — send to staff' });
+    this.doneBtn = el('button', { type: 'button', className: 'btn btn-primary btn-xl', disabled: true }, [icon('check'), this.doneLabel]);
+    this.limitNote = el('p', { className: 'board-sub limit-note', hidden: true, 'aria-live': 'polite' });
     this.doneBtn.addEventListener('click', () => this.sendPictures());
-    parts.push(el('div', { className: 'board-footer' }, [this.chips, this.doneBtn]));
+    parts.push(el('div', { className: 'board-footer' }, [this.chips, this.limitNote, this.doneBtn]));
 
     this.pictureView.replaceChildren(...parts);
     this.renderSelection();
@@ -215,8 +235,16 @@ export class AnswerPanel {
   toggle(item) {
     if (!item) return;
     const i = this.selected.findIndex((s) => s.id === item.id);
-    if (i >= 0) this.selected.splice(i, 1);
-    else this.selected.push(item);
+    if (i >= 0) {
+      this.selected.splice(i, 1);
+    } else if (this.selected.length >= this.maxSelect) {
+      this.limitNote.hidden = false;
+      this.limitNote.textContent = `You can choose up to ${this.maxSelect}. Remove one to add another.`;
+      return;
+    } else {
+      this.selected.push(item);
+    }
+    this.limitNote.hidden = true;
     this.renderSelection();
     this.checkUrgent();
   }
@@ -385,5 +413,135 @@ export class AnswerPanel {
     this.send({ kind: 'text', value: text, text });
     this.typeBox.value = '';
     this.renderSuggestions();
+  }
+}
+
+/* ---------------------------------------------------------------- Number keypad with confirm */
+
+export class NumberAnswer {
+  /**
+   * @param {HTMLElement} root
+   * @param {object} h
+   * @param {(answer) => void} h.onAnswer
+   * @param {() => void} [h.onConfirmShown]  e.g. sign "Is this correct?"
+   */
+  constructor(root, h) {
+    this.h = h;
+    this.root = root;
+    this.value = '';
+    this.question = null;
+    root.classList.add('number-answer');
+
+    this.display = el('output', { className: 'num-display', 'aria-live': 'polite' });
+    this.unit = el('span', { className: 'num-unit' });
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'done'].map((k) => {
+      let b;
+      if (k === 'del') b = el('button', { type: 'button', className: 'num-key num-key-del' }, [icon('arrow-left'), el('span', { textContent: 'Delete' })]);
+      else if (k === 'done') b = el('button', { type: 'button', className: 'num-key num-key-done' }, [icon('check'), el('span', { textContent: 'Done' })]);
+      else b = el('button', { type: 'button', className: 'num-key', textContent: k });
+      b.addEventListener('click', () => this.press(k));
+      if (k === 'done') this.doneKey = b;
+      return b;
+    });
+    this.pad = el('div', { className: 'num-pad-view' }, [
+      el('div', { className: 'num-display-row' }, [this.display, this.unit]),
+      el('div', { className: 'num-pad', role: 'group', 'aria-label': 'Number keypad' }, keys),
+    ]);
+
+    this.confirmValue = el('p', { className: 'num-confirm-value' });
+    const yes = el('button', { type: 'button', className: 'btn yesno-btn is-yes' }, [el('span', { textContent: 'YES' })]);
+    const no = el('button', { type: 'button', className: 'btn yesno-btn is-no' }, [el('span', { textContent: 'NO' })]);
+    yes.addEventListener('click', () => this.finish());
+    no.addEventListener('click', () => this.showPad());
+    this.confirmView = el('div', { className: 'num-confirm', hidden: true }, [
+      el('p', { className: 'type-q', textContent: 'Is this correct?' }),
+      this.confirmValue,
+      el('div', { className: 'yesno' }, [yes, no]),
+    ]);
+
+    root.replaceChildren(this.pad, this.confirmView);
+
+    // Laptop keyboard: digits, Backspace and Enter work while the keypad is shown.
+    document.addEventListener('keydown', (e) => {
+      if (!this.isShown() || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.target instanceof Element && e.target.closest('input, textarea, select')) return;
+      if (/^[0-9]$/.test(e.key)) { this.press(e.key); e.preventDefault(); }
+      else if (e.key === 'Backspace') { this.press('del'); e.preventDefault(); }
+      else if (e.key === 'Enter' && !this.pad.hidden && document.activeElement?.tagName !== 'BUTTON') { this.press('done'); e.preventDefault(); }
+    });
+  }
+
+  isShown() {
+    return !this.root.hidden && this.root.offsetParent !== null;
+  }
+
+  start(question) {
+    this.question = question;
+    this.value = '';
+    this.unit.textContent = question?.unit || '';
+    this.showPad();
+  }
+
+  showPad() {
+    this.pad.hidden = false;
+    this.confirmView.hidden = true;
+    this.render();
+  }
+
+  render() {
+    this.display.textContent = this.value || '–';
+    this.doneKey.disabled = !this.value;
+  }
+
+  press(k) {
+    if (!this.pad.hidden || k === 'done') {
+      if (k === 'del') this.value = this.value.slice(0, -1);
+      else if (k === 'done') {
+        if (!this.value || this.pad.hidden) return;
+        if (this.question?.confirm) {
+          this.pad.hidden = true;
+          this.confirmView.hidden = false;
+          this.confirmValue.textContent = `${this.value}${this.question.unit ? ` ${this.question.unit}` : ''}`;
+          this.h.onConfirmShown?.();
+        } else {
+          this.finish();
+        }
+        return;
+      } else {
+        const next = (this.value + k).replace(/^0+(?=\d)/, '');
+        const max = this.question?.max ?? 999;
+        if (Number(next) <= max && next.length <= 3) this.value = next;
+      }
+      this.render();
+    }
+  }
+
+  finish() {
+    const n = Number(this.value);
+    const text = `${n}${this.question?.unit ? ` ${this.question.unit}` : ''}`;
+    this.h.onAnswer({ kind: 'number', value: n, text });
+    this.value = '';
+    this.showPad();
+  }
+}
+
+/* ---------------------------------------------------------------- Large picture choices */
+
+export class ChoiceBoard {
+  constructor(root, h) {
+    this.h = h;
+    this.root = root;
+    root.classList.add('choice-board');
+  }
+
+  start(question) {
+    this.root.replaceChildren(...(question.options || []).map((o) => {
+      const b = el('button', { type: 'button', className: 'choice-btn' }, [
+        o.picture ? picture(o.picture) : null,
+        el('span', { textContent: o.label }),
+      ]);
+      b.addEventListener('click', () => this.h.onAnswer({ kind: 'choice', value: o.id, text: o.label }));
+      return b;
+    }));
   }
 }

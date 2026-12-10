@@ -69,6 +69,17 @@
     <path d="M20 15c-3 4-4 9-2 13M24 15c3 2 4 5 3 8 6 1 9 4.5 9 8.5s-4 6.5-9 6M27 37.5V44M18 28v16"/>
   </symbol>
 
+  <symbol id="female" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="24" cy="9" r="5"/>
+    <path d="M19 17h10l6 15H13z"/>
+    <path d="M20 32v12M28 32v12M19 18l-5 10M29 18l5 10"/>
+  </symbol>
+  <symbol id="male" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="24" cy="9" r="5"/>
+    <path d="M17 17h14v15H17z"/>
+    <path d="M19 32v12M29 32v12M17 18l-4 11M31 18l4 11"/>
+  </symbol>
+
   <!-- Hotel -->
   <symbol id="bed" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M6 12v28M6 32h36M42 40V27a6 6 0 0 0-6-6H20v11"/>

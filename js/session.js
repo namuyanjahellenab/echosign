@@ -21,6 +21,7 @@ function blank(packId) {
     answers: {},   // questionId -> latest answer
     log: [],       // every answer in order: { questionId, question, kind, value, text, at }
     urgent: [],    // [{ reason, at }]
+    meta: {},      // visit position and flags: step, current, skipped, interpreterAt, recap
   };
 }
 
@@ -75,6 +76,33 @@ export function addAnswer(answer) {
   return entry;
 }
 
+/** Change a stored answer (staff edit on the summary). */
+export function editAnswer(questionId, text, question = null) {
+  const s = ensure();
+  const prev = s.answers[questionId];
+  const entry = {
+    ...(prev || { questionId, question }),
+    kind: 'staff',
+    value: text,
+    text,
+    edited: true,
+    at: Date.now(),
+  };
+  s.answers[questionId] = entry;
+  s.log.push(entry);
+  touch();
+  emit();
+}
+
+export function setMeta(key, value) {
+  ensure().meta[key] = value;
+  emit();
+}
+
+export function getMeta(key, fallback = null) {
+  return session && key in session.meta ? session.meta[key] : fallback;
+}
+
 export function flagUrgent(reason) {
   const s = ensure();
   s.urgent.push({ reason, at: Date.now() });
@@ -91,6 +119,7 @@ export function wipe() {
     session.urgent.length = 0;
     session.log.length = 0;
     for (const k of Object.keys(session.answers)) delete session.answers[k];
+    for (const k of Object.keys(session.meta)) delete session.meta[k];
   }
   session = null;
   emit();

@@ -1,7 +1,8 @@
 // EchoSign Web: app shell, router and Home screen.
 import * as session from './session.js';
 import { getPref, setPref } from './prefs.js';
-import { PACKS, getPack } from './packs/index.js';
+import { PACKS, getPack, firstRoute as packFirstRoute, stepRoute } from './packs/index.js';
+import { initVisit } from './visit.js';
 import { initWelcome } from './welcome.js';
 import { initTalk } from './talk.js';
 import { initClips } from './clips.js';
@@ -14,7 +15,7 @@ const EXIT_MS = 150;
 const screens = new Map(
   [...document.querySelectorAll('section.screen[data-route]')].map((el) => [el.dataset.route, el]),
 );
-const screenEnter = new Map(); // route -> function called each time the screen is shown
+const screenEnter = new Map(); // route -> function(param) called each time the screen is shown
 const screenLeave = new Map(); // route -> function called when the screen is left
 let activeRoute = null;
 let navToken = 0;
@@ -26,14 +27,14 @@ function routeFromHash() {
 
 async function showRoute() {
   const wanted = routeFromHash();
-  const route = screens.has(wanted) ? wanted : 'not-built';
+  // "visit/triage" -> screen "visit", param "triage"
+  const [base, ...rest] = wanted.split('/');
+  const param = rest.join('/') || null;
+  const route = screens.has(base) ? base : 'not-built';
   const token = ++navToken;
 
   const prev = activeRoute && screens.get(activeRoute);
   const next = screens.get(route);
-  if (route === 'not-built') {
-    $('#not-built-name').textContent = labelForRoute(wanted);
-  }
 
   if (prev && prev !== next && !reducedMotion.matches && !firstRoute) {
     prev.classList.add('is-leaving');
@@ -48,12 +49,12 @@ async function showRoute() {
 
   activeRoute = route;
   next.hidden = false;
-  if (!firstRoute) {
+  if (!firstRoute && prev !== next) {
     next.classList.remove('is-entering');
     void next.offsetWidth; // restart the enter animation
     next.classList.add('is-entering');
   }
-  screenEnter.get(route)?.();
+  screenEnter.get(route)?.(param);
 
   // Move focus to the screen heading so keyboard and screen-reader users land in the new screen.
   if (!firstRoute) {
@@ -63,13 +64,6 @@ async function showRoute() {
   firstRoute = false;
 }
 
-function labelForRoute(route) {
-  for (const pack of PACKS) {
-    const step = pack.steps.find((s) => s.route === route);
-    if (step) return `${pack.name}: ${step.title}`;
-  }
-  return 'This step';
-}
 
 /* ---------------------------------------------------------------- Home */
 
@@ -111,8 +105,16 @@ function selectPack(id) {
   updateStartButton();
 }
 
+/** The running visit for the selected pack, if any (it has reached a step). */
+function runningVisit() {
+  const s = session.current();
+  return s && s.packId === selectedPack.id && s.meta.step ? s : null;
+}
+
 function updateStartButton() {
-  $('#start-visit-label').textContent = selectedPack.startLabel;
+  $('#start-visit-label').textContent = runningVisit()
+    ? `Continue ${selectedPack.visitName.toLowerCase()}`
+    : selectedPack.startLabel;
   $('#start-visit-icon').setAttribute('href', `${ICONS}#${selectedPack.icon}`);
 }
 
@@ -144,8 +146,10 @@ function renderRecent(s) {
 }
 
 $('#start-visit').addEventListener('click', () => {
+  const running = runningVisit();
   session.begin(selectedPack.id);
-  location.hash = `#${selectedPack.firstRoute}`;
+  const step = running && selectedPack.steps.find((st) => st.id === running.meta.step);
+  location.hash = `#${step ? stepRoute(step) : packFirstRoute(selectedPack)}`;
 });
 
 /* ---------------------------------------------------------------- HELP and urgent banner */
@@ -198,18 +202,52 @@ window.addEventListener('offline', renderNetStatus);
 for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
   window.addEventListener(type, () => session.touch(), { passive: true, capture: true });
 }
+/* ---- "Still there?" warning, 30 seconds before the visit is wiped ---- */
+
+const idleDialog = $('#idle-dialog');
+let idleTick = 0;
+
+function closeIdleWarning() {
+  clearInterval(idleTick);
+  if (idleDialog.open) idleDialog.close();
+}
+
+for (const type of ['pointerdown', 'keydown']) {
+  // Any activity (including "Keep going") keeps the visit and closes the warning.
+  window.addEventListener(type, () => { if (idleDialog.open) closeIdleWarning(); }, { capture: true });
+}
+idleDialog.addEventListener('cancel', () => session.touch()); // Escape also keeps going
+$('#idle-keep').addEventListener('click', () => { session.touch(); closeIdleWarning(); });
+
 session.setIdleHandlers({
-  // The "Still there?" warning and the Session cleared screen come in Phase 4.
+  onWarn(msLeft) {
+    let left = Math.round(msLeft / 1000);
+    $('#idle-count').textContent = String(left);
+    if (!idleDialog.open) idleDialog.showModal();
+    $('#idle-keep').focus();
+    clearInterval(idleTick);
+    idleTick = setInterval(() => {
+      left = Math.max(0, left - 1);
+      $('#idle-count').textContent = String(left);
+    }, 1000);
+  },
   onExpire() {
-    location.hash = '#home';
+    closeIdleWarning();
+    endedPack = currentPackAtWipe;
+    location.hash = '#cleared/timeout';
   },
 });
 
 /* ---------------------------------------------------------------- Session wiring */
 
+let endedPack = null;          // which pack the last visit used (for the "ended" wording)
+let currentPackAtWipe = null;
+
 session.subscribe((s) => {
+  if (s?.packId) currentPackAtWipe = getPack(s.packId);
   renderRecent(s);
   renderUrgent(s);
+  updateStartButton();
   if (!s) bannerHiddenAt = 0;
 });
 
@@ -224,6 +262,40 @@ screenLeave.set('talk', () => talk.leave());
 
 const clips = initClips();
 screenEnter.set('clips', () => clips.enter());
+
+/* ---------------------------------------------------------------- Visit flow, end and cleared */
+
+const endDialog = $('#end-dialog');
+
+const visit = initVisit({
+  session,
+  getPack: currentPack,
+  onEndRequested(pack) {
+    const noun = pack.endLabel.replace(/^End /, '');
+    $('#end-title').textContent = `End this ${noun}?`;
+    $('#end-text').textContent = `All information from this ${noun} will be erased. This cannot be undone.`;
+    $('#end-confirm-label').textContent = `${pack.endLabel} and erase`;
+    endDialog.showModal();
+    $('#end-cancel').focus();
+  },
+});
+screenEnter.set('visit', (stepId) => visit.enter(stepId));
+screenLeave.set('visit', () => visit.leave());
+
+$('#end-cancel').addEventListener('click', () => endDialog.close());
+$('#end-confirm').addEventListener('click', () => {
+  endedPack = currentPack();
+  endDialog.close();
+  session.wipe();
+  location.hash = '#cleared';
+});
+
+$('#edit-cancel').addEventListener('click', () => $('#edit-dialog').close(''));
+
+screenEnter.set('cleared', (param) => {
+  $('#cleared-title').textContent = endedPack?.endedTitle || 'Visit ended';
+  $('#cleared-timeout').hidden = param !== 'timeout';
+});
 
 /* ---------------------------------------------------------------- Welcome and Settings */
 

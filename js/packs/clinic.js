@@ -27,13 +27,21 @@ const THANK_YOU = {
   keywords: [['thank', 'thanks']],
 };
 
+const CONFIRM = {
+  id: 'confirm', text: 'Is this correct?', gloss: ['CORRECT'], type: 'yesno',
+  keywords: [['correct', 'right', 'true']],
+};
+const RECAP = {
+  id: 'recap', text: 'Let me check your answers', gloss: ['CHECK', 'YOUR', 'ANSWER'], type: 'phrase',
+  keywords: [['check', 'answers', 'recap', 'summary']],
+};
+
 export default {
   id: 'clinic',
   name: 'Clinic',
   icon: 'stethoscope',
   description: 'Reception, triage and summary',
   startLabel: 'Start clinic visit',
-  firstRoute: 'reception',
   person: 'patient',      // what the Deaf person is called in this pack
 
   // Picture board. `picture` is a symbol id in assets/pictures/board.svg.
@@ -80,10 +88,19 @@ export default {
     'mother', 'father', 'child', 'husband', 'wife', 'female', 'male',
   ],
 
+  visitName: 'Clinic visit',
+  endLabel: 'End visit',
+  endedTitle: 'Visit ended',
+
+  // Signed when the patient is asked to confirm (age, recap).
+  confirm: CONFIRM,
+  // Signed at the start of the recap on the summary screen.
+  recap: RECAP,
+
   quickPhrases: [PLEASE_WAIT, SIT_DOWN, DOCTOR_COMING, THANK_YOU],
 
   phrases: [
-    PLEASE_WAIT, SIT_DOWN, DOCTOR_COMING, THANK_YOU,
+    PLEASE_WAIT, SIT_DOWN, DOCTOR_COMING, THANK_YOU, RECAP, CONFIRM,
     {
       id: 'hello', text: 'Hello, welcome', gloss: ['HELLO', 'WELCOME'], type: 'phrase',
       keywords: [['hello', 'hi', 'welcome', 'morning', 'afternoon', 'evening']],
@@ -110,37 +127,47 @@ export default {
     },
   ],
 
+  // The visit flow. Step kinds:
+  //   form       every question must be answered before moving on (input: text | number | choice | picture | yesno)
+  //   questions  a checklist the staff work through (Repeat, Rephrase, Skip, Request interpreter)
+  //   summary    answer cards, recap to the patient, end the visit
   steps: [
     {
-      route: 'reception',
+      id: 'reception',
       title: 'Reception',
+      kind: 'form',
       questions: [
         {
-          id: 'name', text: 'What is your name?', gloss: ['YOUR', 'NAME', 'WHAT'], type: 'open',
+          id: 'name', label: 'Name', input: 'text',
+          text: 'What is your name?', gloss: ['YOUR', 'NAME', 'WHAT'], type: 'open',
           keywords: [['name', 'called']],
         },
         {
-          id: 'age', text: 'How old are you?', gloss: ['YOUR', 'AGE', 'HOW-MANY'], type: 'number',
+          id: 'age', label: 'Age', input: 'number', confirm: true, max: 120, unit: 'years',
+          text: 'How old are you?', gloss: ['YOUR', 'AGE', 'HOW-MANY'], type: 'number',
           keywords: [['old', 'age', 'years', 'born']],
         },
         {
-          id: 'confirm', text: 'Is this correct?', gloss: ['CORRECT'], type: 'yesno',
-          keywords: [['correct', 'right', 'true']],
-        },
-        {
-          id: 'sex', text: 'Are you female or male?', gloss: ['YOU', 'FEMALE', 'MALE', 'WHICH'], type: 'choice',
+          id: 'sex', label: 'Sex', input: 'choice',
+          options: [
+            { id: 'female', label: 'Female', picture: 'female' },
+            { id: 'male', label: 'Male', picture: 'male' },
+          ],
+          text: 'Are you female or male?', gloss: ['YOU', 'FEMALE', 'MALE', 'WHICH'], type: 'choice',
           keywords: [['female', 'male', 'woman', 'man', 'sex', 'gender']],
         },
         {
-          id: 'reason', text: 'Why did you come today?', gloss: ['WHY', 'COME', 'TODAY'], type: 'open',
+          id: 'reason', label: 'Reason', input: 'picture', max: 3,
+          text: 'Why did you come today?', gloss: ['WHY', 'COME', 'TODAY'], type: 'open',
           keywords: [['why', 'reason', 'problem', 'wrong', 'help'], ['come', 'came', 'today', 'here', 'visit']],
           also: ['what brings you here', 'what is the problem', 'how can i help you'],
         },
       ],
     },
     {
-      route: 'triage',
+      id: 'triage',
       title: 'Triage',
+      kind: 'questions',
       questions: [
         {
           id: 'pain', text: 'Do you have pain?', gloss: ['YOU', 'PAIN'], altGloss: ['HURT', 'YOU'], type: 'yesno',
@@ -149,6 +176,8 @@ export default {
         },
         {
           id: 'pain-where', text: 'Where is the pain?', gloss: ['PAIN', 'WHERE'], altGloss: ['SHOW-ME', 'PAIN', 'WHERE'], type: 'open',
+          answerWith: 'picture',
+          urgentIf: { includes: 'Chest', reason: 'Chest pain reported' },
           keywords: [['where', 'which part', 'location', 'show'], ['pain', 'painful', 'hurt', 'hurts', 'hurting', 'ache', 'sore']],
           also: ['where does it hurt'],
         },
@@ -167,10 +196,12 @@ export default {
         },
         {
           id: 'bleeding', text: 'Any bleeding?', gloss: ['BLEEDING'], altGloss: ['BLOOD'], type: 'yesno',
+          urgentIf: { value: 'YES', reason: 'Bleeding reported' },
           keywords: [['bleeding', 'bleed', 'blood']],
         },
         {
           id: 'breathing', text: 'Any difficulty breathing?', gloss: ['BREATHE', 'DIFFICULT'], type: 'yesno',
+          urgentIf: { value: 'YES', reason: 'Breathing difficulty reported' },
           keywords: [['breathing', 'breathe', 'breath', 'breathless', 'chest']],
         },
         {
@@ -188,13 +219,20 @@ export default {
       ],
     },
     {
-      route: 'summary',
+      id: 'summary',
       title: 'Visit summary',
-      questions: [
-        {
-          id: 'recap', text: 'Let me check your answers', gloss: ['CHECK', 'YOUR', 'ANSWER'], type: 'phrase',
-          keywords: [['check', 'answers', 'recap', 'summary']],
-        },
+      kind: 'summary',
+      questions: [],
+      fields: [
+        { label: 'Name', from: 'name' },
+        { label: 'Age', from: 'age' },
+        { label: 'Sex', from: 'sex' },
+        { label: 'Reason', from: 'reason' },
+        { label: 'Pain location', from: 'pain-where' },
+        { label: 'How long', from: 'duration' },
+        { label: 'Fever', from: 'fever' },
+        { label: 'Allergies', from: 'allergies' },
+        { label: 'Medicines', from: 'medicines' },
       ],
     },
   ],

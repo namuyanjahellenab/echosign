@@ -2,7 +2,7 @@
 import { $, el, icon } from './ui.js';
 import { SignPlayer } from './signs.js';
 import { match } from './match.js';
-import { packEntries } from './packs/index.js';
+import { packEntries, answerUrgency } from './packs/index.js';
 import { createListener, micAvailable, micUnavailableReason, onMicAvailabilityChange, speak, canSpeak, stopSpeaking } from './speech.js';
 import { AnswerPanel } from './boards.js';
 
@@ -31,6 +31,8 @@ export function initTalk({ getPack, session }) {
         question: q?.text || null,
         ...answer,
       });
+      const reason = answerUrgency(q, saved);
+      if (reason) session.flagUrgent(reason);
       showAnswer(saved);
       speak(spokenText(saved));
     },
