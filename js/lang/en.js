@@ -10,8 +10,8 @@ export default {
   'home.chooseService': 'Choose a service',
   'home.talk': 'Talk',
   'home.talk.sub': 'Type or speak, show the signs',
-  'home.clips': 'Sign clips',
-  'home.clips.sub': 'See which clips are recorded',
+  'home.staff': 'Staff tools',
+  'home.staff.sub': 'Record and train signs (PIN)',
   'home.recent': 'Recent (this visit)',
 
   'common.backHome': 'Back to home',

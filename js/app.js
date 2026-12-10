@@ -9,6 +9,8 @@ import { initClips } from './clips.js';
 import { clearClipCache } from './signs.js';
 import { initCameraCheck } from './screens/camera-check.js';
 import { initSettings } from './screens/settings.js';
+import { initStaff, STAFF_ROUTES, isUnlocked as staffUnlocked } from './screens/staff.js';
+import { initRecorder } from './screens/recorder.js';
 import { applyAppearance } from './appearance.js';
 import { loadLang } from './lang/index.js';
 import { $, el, icon, ICONS, timeFmt, reducedMotion } from './ui.js';
@@ -34,8 +36,13 @@ async function showRoute() {
   const wanted = routeFromHash();
   // "visit/triage" -> screen "visit", param "triage"
   const [base, ...rest] = wanted.split('/');
-  const param = rest.join('/') || null;
-  const route = screens.has(base) ? base : 'not-built';
+  let param = rest.join('/') || null;
+  let route = screens.has(base) ? base : 'not-built';
+  // Staff screens open only after the staff PIN; the PIN screen then continues to them.
+  if (STAFF_ROUTES.has(route) && !staffUnlocked()) {
+    param = wanted;
+    route = 'staff';
+  }
   const token = ++navToken;
 
   const prev = activeRoute && screens.get(activeRoute);
@@ -328,6 +335,13 @@ screenLeave.set('talk', () => talk.leave());
 
 const clips = initClips();
 screenEnter.set('clips', () => clips.enter());
+
+const staff = initStaff();
+screenEnter.set('staff', (param) => staff.enter(param));
+
+const recorder = initRecorder();
+screenEnter.set('record', () => recorder.enter());
+screenLeave.set('record', () => recorder.leave());
 
 const cameraCheck = initCameraCheck();
 screenLeave.set('camera-check', () => cameraCheck.leave());

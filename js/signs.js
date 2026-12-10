@@ -66,6 +66,7 @@ export class SignPlayer {
    * @param {object} [opts]
    * @param {string} [opts.idleText]  shown before anything has been signed
    * @param {(item: {glosses: string[], text: string}) => void} [opts.onPlay]  called when a sequence starts
+   * @param {(item: {glosses: string[], text: string}) => void} [opts.onFinish]  called when it has finished
    */
   constructor(root, opts = {}) {
     this.opts = opts;
@@ -207,6 +208,7 @@ export class SignPlayer {
       this.highlight(-1);
       [...this.chips.children].forEach((c) => c.classList.add('is-done'));
       this.status.textContent = 'Finished. Press Replay to see it again.';
+      this.opts.onFinish?.(this.item);
       return;
     }
     this.highlight(i);

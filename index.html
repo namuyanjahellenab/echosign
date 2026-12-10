@@ -264,9 +264,9 @@
       <!-- Sign clips checklist -->
       <section class="screen screen-wide" data-route="clips" aria-labelledby="clips-title" hidden>
         <div class="screen-bar">
-          <a class="btn btn-ghost" href="#home">
+          <a class="btn btn-ghost" href="#staff">
             <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
-            <span>Home</span>
+            <span>Staff tools</span>
           </a>
           <h1 id="clips-title" class="t-title-lg" tabindex="-1">Sign clips</h1>
           <button id="clips-recheck" class="btn btn-tonal" type="button">
@@ -491,10 +491,10 @@
                 <span class="tile-title" data-i18n="home.talk">Talk</span>
                 <span class="tile-sub" data-i18n="home.talk.sub">Type or speak, show the signs</span>
               </a>
-              <a class="tile" href="#clips">
-                <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#video"></use></svg>
-                <span class="tile-title" data-i18n="home.clips">Sign clips</span>
-                <span class="tile-sub" data-i18n="home.clips.sub">See which clips are recorded</span>
+              <a class="tile" href="#staff">
+                <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#key"></use></svg>
+                <span class="tile-title" data-i18n="home.staff">Staff tools</span>
+                <span class="tile-sub" data-i18n="home.staff.sub">Record and train signs (PIN)</span>
               </a>
             </div>
 
@@ -526,6 +526,202 @@
               <p class="t-label-sm muted">Phrases appear here once they are signed. They are erased when the visit ends.</p>
             </div>
           </aside>
+        </div>
+      </section>
+
+      <!-- Staff tools: behind the staff PIN -->
+      <section class="screen" data-route="staff" aria-labelledby="staff-title" hidden>
+        <div class="staff">
+          <div id="staff-gate" class="card staff-gate">
+            <svg class="icon icon-xl" aria-hidden="true"><use href="./assets/icons/icons.svg#lock"></use></svg>
+            <h1 id="staff-gate-title" class="t-headline-md" tabindex="-1">Enter the staff PIN</h1>
+            <p id="staff-gate-text" class="t-body-md muted"></p>
+            <form id="staff-pin-form" class="dialog-form" novalidate>
+              <div class="pin-field">
+                <label id="staff-pin-label" for="staff-pin" class="t-title-md">PIN</label>
+                <input id="staff-pin" class="text-input pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+              </div>
+              <div id="staff-pin2-wrap" class="pin-field" hidden>
+                <label for="staff-pin2" class="t-title-md">Type the new PIN again</label>
+                <input id="staff-pin2" class="text-input pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+              </div>
+              <p id="staff-pin-error" class="pin-error" role="alert"></p>
+              <div class="btn-row">
+                <a class="btn btn-tonal" href="#home">Cancel</a>
+                <button id="staff-unlock" class="btn btn-primary" type="submit">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#key"></use></svg>
+                  <span id="staff-unlock-label">Open staff tools</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div id="staff-hub" class="staff-hub" hidden>
+            <div class="screen-bar">
+              <a class="btn btn-ghost" href="#home">
+                <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
+                <span>Home</span>
+              </a>
+              <h1 id="staff-title" class="t-title-lg" tabindex="-1">Staff tools</h1>
+              <button id="staff-lock" class="btn btn-tonal" type="button">
+                <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#lock"></use></svg>
+                <span>Lock</span>
+              </button>
+            </div>
+            <p class="t-body-md muted">For staff only. These tools stay open for 10 minutes without use, then ask for the PIN again.</p>
+            <div class="tile-grid">
+              <a class="tile" href="#record">
+                <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#record"></use></svg>
+                <span class="tile-title">Record signs</span>
+                <span class="tile-sub">Samples from volunteer signers, for sign recognition</span>
+              </a>
+              <a class="tile" href="#clips">
+                <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#video"></use></svg>
+                <span class="tile-title">Sign clips</span>
+                <span class="tile-sub">See which clips are recorded</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Record signs (staff): landmark samples for the recogniser. No video is stored. -->
+      <section class="screen screen-wide" data-route="record" aria-labelledby="record-title" hidden>
+        <div class="screen-bar">
+          <a class="btn btn-ghost" href="#staff">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
+            <span>Staff tools</span>
+          </a>
+          <h1 id="record-title" class="t-title-lg" tabindex="-1">Record signs</h1>
+        </div>
+
+        <div id="rec-consent" class="card rec-consent narrow" hidden>
+          <svg class="icon icon-xl success-icon" aria-hidden="true"><use href="./assets/icons/icons.svg#shield"></use></svg>
+          <h2 class="t-headline-md">Before you record</h2>
+          <ul class="t-body-lg rec-consent-list">
+            <li>Only record Deaf USL signers who have agreed to help, after explaining what the samples are for.</li>
+            <li>Use a code for each signer (S01, S02…). Never type a name.</li>
+            <li>No video or picture is kept. Only the positions of the body and hands are saved, as numbers, on this laptop.</li>
+            <li>Samples can be deleted at any time, one by one, from this screen.</li>
+            <li>Patients and guests are never recorded here.</li>
+          </ul>
+          <button id="rec-consent-ok" class="btn btn-primary" type="button">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#check"></use></svg>
+            <span>I understand</span>
+          </button>
+        </div>
+
+        <div id="rec-main" class="rec" hidden>
+          <div class="rec-left">
+            <div class="rec-stagewrap">
+              <div id="rec-view"></div>
+              <div id="rec-count" class="rec-count" aria-hidden="true" hidden></div>
+            </div>
+            <div id="rec-review" class="card rec-review" hidden>
+              <div class="rec-review-head">
+                <h2 id="rec-review-title" class="t-title-lg">Keep this sample?</h2>
+                <p id="rec-review-text" class="t-body-md muted"></p>
+                <p id="rec-review-warn" class="notice" hidden>Hands were missing in many frames. Check the replay; Discard it if the hands were not seen.</p>
+              </div>
+              <canvas id="rec-replay" class="rec-replay" role="img" aria-label="Stick-figure replay of the sample"></canvas>
+              <div class="btn-row">
+                <button id="rec-keep" class="btn btn-primary" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#check"></use></svg>
+                  <span>Keep</span>
+                </button>
+                <button id="rec-discard" class="btn btn-tonal" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#erase"></use></svg>
+                  <span>Discard</span>
+                </button>
+                <button id="rec-close" class="btn btn-tonal" type="button" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#close"></use></svg>
+                  <span>Close replay</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="rec-side">
+            <div class="card rec-card">
+              <div class="set-field">
+                <label class="set-label-strong" for="rec-sign">Sign to record</label>
+                <select id="rec-sign" class="select"></select>
+              </div>
+              <div class="rec-sign-head">
+                <p id="rec-gloss" class="clip-gloss"></p>
+                <p id="rec-meaning" class="t-body-md muted"></p>
+                <p id="rec-counts" class="t-label-lg"></p>
+              </div>
+              <div class="set-field">
+                <label class="set-label-strong" for="rec-signer">Signer code</label>
+                <input id="rec-signer" class="text-input rec-signer" type="text" autocomplete="off" spellcheck="false" placeholder="S01" aria-describedby="rec-signer-hint rec-signer-error">
+                <p id="rec-signer-hint" class="set-hint">A code such as S01, never a name.</p>
+                <p id="rec-signer-error" class="pin-error" role="alert"></p>
+              </div>
+              <label class="rec-check">
+                <input id="rec-manual" type="checkbox">
+                <span>Start and stop by hand (press Done after signing)</span>
+              </label>
+              <div class="btn-row">
+                <button id="rec-one" class="btn btn-primary" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#record"></use></svg>
+                  <span>Record</span>
+                </button>
+                <button id="rec-batch" class="btn btn-tonal" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#replay"></use></svg>
+                  <span>Record 10 in a row</span>
+                </button>
+                <button id="rec-done" class="btn btn-primary" type="button" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#check"></use></svg>
+                  <span>Done</span>
+                </button>
+                <button id="rec-cancel" class="btn btn-tonal" type="button" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#close"></use></svg>
+                  <span>Stop</span>
+                </button>
+              </div>
+              <p id="rec-status" class="rec-status t-body-lg" role="status" aria-live="polite"></p>
+              <button id="rec-camera" class="btn btn-ghost" type="button">
+                <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#video"></use></svg>
+                <span id="rec-camera-label">Start camera</span>
+              </button>
+            </div>
+
+            <div id="rec-ref-wrap" class="card rec-card">
+              <div class="rec-ref-head">
+                <h2 class="t-title-md">Reference clip</h2>
+                <button id="rec-ref-play" class="btn btn-tonal" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#play"></use></svg>
+                  <span>Show the sign</span>
+                </button>
+              </div>
+              <div id="rec-ref" class="rec-ref"></div>
+            </div>
+            <p id="rec-nothing-note" class="notice" hidden>"Not a sign" teaches the recogniser what is NOT an answer. Record 2 seconds of hands resting, scratching, adjusting clothes or glasses, looking around. Each recording lasts 2 seconds.</p>
+
+            <div class="card rec-card">
+              <h2 id="rec-list-title" class="t-title-md">Samples</h2>
+              <p id="rec-total" class="t-body-md muted"></p>
+              <p id="rec-list-empty" class="t-body-md muted">No samples for this sign yet.</p>
+              <ul id="rec-samples" class="rec-samples"></ul>
+              <div class="btn-row">
+                <button id="rec-export-sign" class="btn btn-tonal" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#download"></use></svg>
+                  <span>Export this sign</span>
+                </button>
+                <button id="rec-export-all" class="btn btn-tonal" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#download"></use></svg>
+                  <span>Export all</span>
+                </button>
+                <label class="btn btn-tonal file-btn">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#upload"></use></svg>
+                  <span>Import samples</span>
+                  <input id="rec-import" type="file" accept=".json,application/json">
+                </label>
+              </div>
+              <p id="rec-file-status" class="t-label-lg" role="status" aria-live="polite"></p>
+            </div>
+          </div>
         </div>
       </section>
 
