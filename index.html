@@ -7,7 +7,10 @@
   <meta name="description" content="EchoSign helps Deaf people who use Ugandan Sign Language talk with staff.">
   <meta name="theme-color" content="#1F2627">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" href="./assets/logo/echosign-mark.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="EchoSign">
   <link rel="preload" href="./assets/fonts/lexend-deca-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/lexend-deca-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./css/tokens.css">
@@ -275,7 +278,7 @@
             <div class="card clips-summary">
               <p id="clips-count" class="t-headline-md" aria-live="polite">Checking clips…</p>
               <div class="progress" aria-hidden="true"><span id="clips-bar"></span></div>
-              <p class="t-body-md muted">Add each clip to <code>assets/signs/</code> as <code>GLOSS.mp4</code>, for example <code>PAIN.mp4</code>. Clips must be recorded by Deaf USL signers. See <code>assets/signs/README.md</code>.</p>
+              <p class="t-body-md muted">Add each clip to <code>assets/signs/</code> as <code>GLOSS.mp4</code>, for example <code>PAIN.mp4</code>, then run <code>bash tools/list-assets.sh</code> so the app (and its offline copy) knows about them. Clips must be recorded by Deaf USL signers. See <code>assets/signs/README.md</code>.</p>
             </div>
             <p id="clips-warning" class="notice" hidden></p>
             <div class="segmented" role="group" aria-label="Show">
@@ -354,6 +357,21 @@
                 <span class="tile-sub">See which clips are recorded</span>
               </a>
             </div>
+
+            <!-- Shown only when the browser offers to install the app -->
+            <div id="install-hint" class="card install-hint" hidden>
+              <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#install"></use></svg>
+              <div class="install-text">
+                <p class="t-title-md">Install EchoSign</p>
+                <p class="t-body-md muted">Open it from your home screen or desktop, and use it without internet.</p>
+              </div>
+              <div class="install-actions">
+                <button id="install-btn" class="btn btn-primary" type="button">Install</button>
+                <button id="install-dismiss" class="btn btn-ghost" type="button">Not now</button>
+              </div>
+            </div>
+
+            <p id="home-status" class="home-status t-body-md" role="status" aria-live="polite"></p>
           </div>
 
           <aside class="home-side" aria-labelledby="recent-title">
@@ -371,11 +389,11 @@
         </div>
       </section>
 
-      <!-- Placeholder for screens built in a later phase -->
+      <!-- Unknown address -->
       <section class="screen" data-route="not-built" aria-labelledby="not-built-title" hidden>
         <div class="narrow">
-          <h1 id="not-built-title" class="t-headline-md" tabindex="-1">This screen is not built yet</h1>
-          <p class="t-body-lg muted"><span id="not-built-name">This step</span> comes in a later build step.</p>
+          <h1 id="not-built-title" class="t-headline-md" tabindex="-1">Page not found</h1>
+          <p class="t-body-lg muted"><span id="not-built-name">This page</span> does not exist in EchoSign.</p>
           <a class="btn btn-tonal" href="#home">
             <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
             <span>Back to home</span>

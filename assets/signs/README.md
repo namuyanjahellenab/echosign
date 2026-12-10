@@ -53,6 +53,15 @@ node tools/build-sign-manifest.mjs
 ## After adding clips
 
 1. Drop the files into this folder.
-2. Open **Home → Sign clips** and press **Check again**. The new clips show a green tick.
-3. Once the offline service worker is in place: rerun `tools/list-assets.sh` and bump the cache
-   version so the new clips are saved for offline use.
+2. From the project folder run (Git Bash on Windows, Terminal on Mac/Linux):
+
+   ```
+   bash tools/list-assets.sh
+   ```
+
+   This updates `recorded.json` (the list of clips the app plays) and the offline file list in
+   `sw.js`. The cache version is a hash of the files, so it changes by itself: you never bump it
+   by hand.
+3. Reload the app, open **Home → Sign clips** and press **Check again**. The new clips show a green
+   tick. If a clip is in the folder but was not listed yet, the page tells you to run step 2.
+4. Open the app once while online on each phone or laptop so it saves the new clips for offline use.

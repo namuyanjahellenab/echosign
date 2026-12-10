@@ -6,6 +6,7 @@ import { initVisit } from './visit.js';
 import { initWelcome } from './welcome.js';
 import { initTalk } from './talk.js';
 import { initClips } from './clips.js';
+import { clearClipCache } from './signs.js';
 import { $, el, icon, ICONS, timeFmt, reducedMotion } from './ui.js';
 
 const EXIT_MS = 150;
@@ -178,7 +179,7 @@ function renderUrgent(s) {
 
 /* ---------------------------------------------------------------- Network status pill */
 
-let offlineReady = false; // set by the service worker once everything is cached (Phase 6)
+let offlineReady = false; // true once a service worker has cached every app file
 
 function renderNetStatus() {
   const pill = $('#net-status');
@@ -196,6 +197,67 @@ function renderNetStatus() {
 
 window.addEventListener('online', renderNetStatus);
 window.addEventListener('offline', renderNetStatus);
+
+/* ---------------------------------------------------------------- Offline: service worker */
+
+// The worker installs only if it could save every file in its list (cache.addAll fails as a
+// whole otherwise), so an active worker means the app is really ready offline.
+async function registerServiceWorker() {
+  if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+  try {
+    // A newer version took over (files changed and tools/list-assets.sh was rerun): re-read
+    // the list of recorded clips from it. The page itself is not reloaded mid-visit.
+    navigator.serviceWorker.addEventListener('controllerchange', () => clearClipCache());
+    await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });
+    await navigator.serviceWorker.ready;
+    offlineReady = true;
+    renderNetStatus();
+  } catch {
+    // No offline copy (e.g. a file in the list is missing). The app still works online.
+  }
+}
+
+/* ---------------------------------------------------------------- Install hint */
+
+// Shown on Home only when the browser offers to install. "Not now" hides it for this page
+// load only: nothing is saved beyond the allowed preferences (js/prefs.js).
+let installPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  $('#install-hint').hidden = false;
+});
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  $('#install-hint').hidden = true;
+});
+$('#install-btn').addEventListener('click', async () => {
+  if (!installPrompt) return;
+  const prompt = installPrompt;
+  installPrompt = null;
+  $('#install-hint').hidden = true;
+  await prompt.prompt();
+});
+$('#install-dismiss').addEventListener('click', () => {
+  $('#install-hint').hidden = true;
+});
+
+/* ---------------------------------------------------------------- Shift+R on Home: wipe now */
+
+let homeStatusTimer = 0;
+window.addEventListener('keydown', (e) => {
+  if (activeRoute !== 'home' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key !== 'R' && e.key !== 'r') return;
+  if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
+  e.preventDefault();
+  const had = !!session.current();
+  session.wipe();
+  const status = $('#home-status');
+  status.textContent = had ? 'Session erased.' : 'Nothing to erase. No session is open.';
+  clearTimeout(homeStatusTimer);
+  homeStatusTimer = setTimeout(() => { status.textContent = ''; }, 4000);
+});
 
 /* ---------------------------------------------------------------- Inactivity */
 
@@ -357,6 +419,8 @@ async function boot() {
   $('#app').hidden = false;
   window.addEventListener('hashchange', showRoute);
   await showRoute();
+
+  registerServiceWorker();
 
   const splash = $('#splash');
   if (reducedMotion.matches) {

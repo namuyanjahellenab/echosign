@@ -400,6 +400,17 @@ h1:focus, h2:focus { outline: none; }
 .tile-title { font: var(--type-title-lg); }
 .tile-sub { font: var(--type-body-md); color: var(--on-surface-variant); }
 
+/* Install hint: only shown when the browser offers to install */
+.install-hint { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+.install-hint[hidden] { display: none; }
+.install-hint > .icon { color: var(--primary); flex: none; }
+.install-text { flex: 1 1 220px; min-width: 0; }
+.install-actions { display: flex; gap: var(--space-sm); }
+
+/* "Session erased." after Shift+R; empty (and takes no space) otherwise */
+.home-status { color: var(--success); min-height: 0; }
+.home-status:empty { display: none; }
+
 /* ---------- Generic bits ---------- */
 .notice {
   display: flex; align-items: flex-start; gap: var(--space-sm);

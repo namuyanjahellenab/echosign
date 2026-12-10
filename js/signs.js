@@ -15,34 +15,46 @@ const MISSING_HOLD_MS = 2500;   // how long a "not recorded yet" card stays befo
 
 /* ---------------------------------------------------------------- Clip lookup */
 
-const clipCache = new Map(); // gloss -> Promise<url | null>
+// The clips that exist are listed in assets/signs/recorded.json, written by
+// tools/list-assets.sh. Reading one list (instead of asking the server for every clip)
+// means no failed requests, and it works the same offline.
+const RECORDED = `${SIGN_DIR}recorded.json`;
+let recorded = null; // Promise<Set<file name>>
 
-async function exists(url) {
-  try {
-    const res = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
-    return res.ok;
-  } catch {
-    return false;
+function recordedClips() {
+  if (!recorded) {
+    recorded = fetch(RECORDED, { cache: 'no-cache' })
+      .then((res) => (res.ok ? res.json() : { clips: [] }))
+      .then((data) => new Set(Array.isArray(data.clips) ? data.clips : []))
+      .catch(() => new Set());
   }
+  return recorded;
 }
 
 /** URL of the clip for a gloss, or null if none is recorded. MP4 first, then WebM. */
-export function findClip(gloss) {
-  if (!clipCache.has(gloss)) {
-    clipCache.set(gloss, (async () => {
-      for (const ext of ['mp4', 'webm']) {
-        const url = `${SIGN_DIR}${encodeURIComponent(gloss)}.${ext}`;
-        if (await exists(url)) return url;
-      }
-      return null;
-    })());
+export async function findClip(gloss) {
+  const files = await recordedClips();
+  for (const ext of ['mp4', 'webm']) {
+    if (files.has(`${gloss}.${ext}`)) return `${SIGN_DIR}${encodeURIComponent(gloss)}.${ext}`;
   }
-  return clipCache.get(gloss);
+  return null;
 }
 
-/** Forget what we know, e.g. after clips were added. */
+/** Ask the server whether a clip file is really there (Sign clips checklist only). */
+export async function probeClip(gloss) {
+  for (const ext of ['mp4', 'webm']) {
+    const url = `${SIGN_DIR}${encodeURIComponent(gloss)}.${ext}`;
+    try {
+      const res = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+      if (res.ok) return url;
+    } catch { /* offline: treat as not found */ }
+  }
+  return null;
+}
+
+/** Forget what we know, e.g. after clips were added and the list rebuilt. */
 export function clearClipCache() {
-  clipCache.clear();
+  recorded = null;
 }
 
 /* ---------------------------------------------------------------- Player */

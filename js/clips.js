@@ -1,6 +1,6 @@
 // Sign clips checklist: which glosses from assets/signs/manifest.json have a recorded clip.
 import { $, $$, el, icon } from './ui.js';
-import { SignPlayer, findClip, clearClipCache } from './signs.js';
+import { SignPlayer, findClip, probeClip, clearClipCache } from './signs.js';
 import { PACKS, packEntries } from './packs/index.js';
 
 const MANIFEST = './assets/signs/manifest.json';
@@ -44,9 +44,24 @@ export function initClips() {
         list.replaceChildren();
         return;
       }
-      checkManifestUpToDate();
+      const stale = manifestProblems();
       const urls = await pool(glosses, 8, (g) => findClip(g.gloss));
       recorded = new Map(glosses.map((g, i) => [g.gloss, urls[i]]));
+
+      // "Check again" also asks the server about clips the list says are missing, to catch
+      // clips that were added without rerunning tools/list-assets.sh.
+      let unlisted = [];
+      if (force === 'probe' && navigator.onLine) {
+        const missing = glosses.filter((g) => !recorded.get(g.gloss));
+        const found = await pool(missing, 8, (g) => probeClip(g.gloss));
+        unlisted = missing.filter((g, i) => found[i]).map((g) => g.gloss);
+      }
+      showWarning([
+        stale,
+        unlisted.length
+          ? `${unlisted.length} clip${unlisted.length === 1 ? ' is' : 's are'} in assets/signs but not in the app's list yet (${unlisted.join(', ')}). Run: bash tools/list-assets.sh`
+          : null,
+      ].filter(Boolean).join(' ') || null);
       render();
     })();
     try { await loading; } finally { loading = null; }
@@ -58,8 +73,8 @@ export function initClips() {
     w.replaceChildren(...(text ? [icon('list'), el('span', { textContent: text })] : []));
   }
 
-  /** Warn if a pack uses a gloss that the manifest doesn't list. */
-  function checkManifestUpToDate() {
+  /** A warning if a pack uses a gloss that the manifest doesn't list, else null. */
+  function manifestProblems() {
     const inManifest = new Set(glosses.map((g) => g.gloss));
     const missing = new Set();
     for (const pack of PACKS) {
@@ -67,9 +82,9 @@ export function initClips() {
         for (const g of [...e.gloss, ...(e.altGloss || [])]) if (!inManifest.has(g)) missing.add(g);
       }
     }
-    showWarning(missing.size
+    return missing.size
       ? `The clip list is out of date (${[...missing].join(', ')} not listed). Run: node tools/build-sign-manifest.mjs`
-      : null);
+      : null;
   }
 
   function render() {
@@ -131,7 +146,7 @@ export function initClips() {
       render();
     });
   }
-  $('#clips-recheck').addEventListener('click', () => load(true));
+  $('#clips-recheck').addEventListener('click', () => load('probe'));
 
   return {
     enter() { load(true); },
