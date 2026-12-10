@@ -116,6 +116,110 @@
         </div>
       </section>
 
+      <!-- Talk: staff speak or type, the patient sees the signs -->
+      <section class="screen screen-wide" data-route="talk" aria-labelledby="talk-title" hidden>
+        <div class="screen-bar">
+          <a class="btn btn-ghost" href="#home">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
+            <span>Home</span>
+          </a>
+          <h1 id="talk-title" class="t-title-lg" tabindex="-1">Talk · <span id="talk-pack">Clinic</span></h1>
+          <button id="talk-swap" class="btn btn-tonal swap-btn" type="button" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#swap"></use></svg>
+            <span id="talk-swap-label">Show patient</span>
+          </button>
+        </div>
+
+        <div id="talk-panes" class="panes" data-focus="staff">
+          <section class="pane pane-patient" aria-labelledby="pane-patient-label">
+            <h2 id="pane-patient-label" class="pane-label">For the patient</h2>
+            <div id="talk-player"></div>
+          </section>
+
+          <section class="pane pane-staff" aria-labelledby="pane-staff-label">
+            <h2 id="pane-staff-label" class="pane-label">Staff</h2>
+
+            <div id="mic-block" class="mic-block" hidden>
+              <button id="mic-btn" class="btn btn-mic" type="button" aria-pressed="false">
+                <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#mic"></use></svg>
+                <span id="mic-label">Tap to speak</span>
+              </button>
+              <p id="mic-transcript" class="mic-transcript" aria-live="polite" hidden></p>
+            </div>
+            <p id="mic-off" class="notice" hidden>
+              <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#mic-off"></use></svg>
+              <span id="mic-off-text">Mic needs internet — type or pick a question</span>
+            </p>
+
+            <form id="say-form" class="say-form" autocomplete="off">
+              <label for="say-input" class="t-title-md">What to say</label>
+              <div class="say-row">
+                <div class="input-wrap">
+                  <input id="say-input" class="text-input" type="text" autocomplete="off" spellcheck="false"
+                         placeholder="Type a question or phrase">
+                  <button id="say-clear" class="btn-clear" type="button" hidden>
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="./assets/icons/icons.svg#close"></use></svg>
+                    <span>Clear</span>
+                  </button>
+                </div>
+                <button class="btn btn-primary btn-sign" type="submit">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#hand"></use></svg>
+                  <span>Sign it</span>
+                </button>
+              </div>
+            </form>
+
+            <div id="say-result" class="say-result" aria-live="polite"></div>
+
+            <div class="staff-block">
+              <h3 class="t-title-md">Quick phrases</h3>
+              <div id="quick-phrases" class="chip-row"></div>
+            </div>
+
+            <div class="staff-block">
+              <h3 class="t-title-md">Questions</h3>
+              <div id="question-list" class="question-groups"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Sign clips checklist -->
+      <section class="screen screen-wide" data-route="clips" aria-labelledby="clips-title" hidden>
+        <div class="screen-bar">
+          <a class="btn btn-ghost" href="#home">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
+            <span>Home</span>
+          </a>
+          <h1 id="clips-title" class="t-title-lg" tabindex="-1">Sign clips</h1>
+          <button id="clips-recheck" class="btn btn-tonal" type="button">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#replay"></use></svg>
+            <span>Check again</span>
+          </button>
+        </div>
+
+        <div class="clips">
+          <div class="clips-main">
+            <div class="card clips-summary">
+              <p id="clips-count" class="t-headline-md" aria-live="polite">Checking clips…</p>
+              <div class="progress" aria-hidden="true"><span id="clips-bar"></span></div>
+              <p class="t-body-md muted">Add each clip to <code>assets/signs/</code> as <code>GLOSS.mp4</code>, for example <code>PAIN.mp4</code>. Clips must be recorded by Deaf USL signers. See <code>assets/signs/README.md</code>.</p>
+            </div>
+            <p id="clips-warning" class="notice" hidden></p>
+            <div class="segmented" role="group" aria-label="Show">
+              <button type="button" class="seg" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="seg" data-filter="missing" aria-pressed="false">Missing</button>
+              <button type="button" class="seg" data-filter="recorded" aria-pressed="false">Recorded</button>
+            </div>
+            <ul id="clips-list" class="clips-list"></ul>
+          </div>
+          <aside class="clips-preview" aria-labelledby="clips-preview-title">
+            <h2 id="clips-preview-title" class="t-title-md">Preview</h2>
+            <div id="clips-player"></div>
+          </aside>
+        </div>
+      </section>
+
       <!-- Settings -->
       <section class="screen" data-route="settings" aria-labelledby="settings-title" hidden>
         <div class="settings">
@@ -165,6 +269,19 @@
               <svg class="icon icon-lg" aria-hidden="true"><use id="start-visit-icon" href="./assets/icons/icons.svg#stethoscope"></use></svg>
               <span id="start-visit-label">Start clinic visit</span>
             </button>
+
+            <div class="tile-grid">
+              <a class="tile" href="#talk">
+                <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#chat"></use></svg>
+                <span class="tile-title">Talk</span>
+                <span class="tile-sub">Type or speak, show the signs</span>
+              </a>
+              <a class="tile" href="#clips">
+                <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#video"></use></svg>
+                <span class="tile-title">Sign clips</span>
+                <span class="tile-sub">See which clips are recorded</span>
+              </a>
+            </div>
           </div>
 
           <aside class="home-side" aria-labelledby="recent-title">
@@ -175,6 +292,7 @@
             <div id="recent-empty" class="empty-state">
               <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#clock"></use></svg>
               <p class="t-body-md">Nothing signed yet in this visit.</p>
+              <p class="t-label-sm muted">Use <a href="#talk">Talk</a> to sign a question or phrase.</p>
               <p class="t-label-sm muted">Phrases appear here once they are signed. They are erased when the visit ends.</p>
             </div>
           </aside>

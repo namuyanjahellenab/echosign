@@ -3,11 +3,10 @@ import * as session from './session.js';
 import { getPref, setPref } from './prefs.js';
 import { PACKS, getPack } from './packs/index.js';
 import { initWelcome } from './welcome.js';
+import { initTalk } from './talk.js';
+import { initClips } from './clips.js';
+import { $, el, icon, ICONS, timeFmt, reducedMotion } from './ui.js';
 
-const ICONS = './assets/icons/icons.svg';
-const $ = (sel, root = document) => root.querySelector(sel);
-
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const EXIT_MS = 150;
 
 /* ---------------------------------------------------------------- Router */
@@ -16,6 +15,7 @@ const screens = new Map(
   [...document.querySelectorAll('section.screen[data-route]')].map((el) => [el.dataset.route, el]),
 );
 const screenEnter = new Map(); // route -> function called each time the screen is shown
+const screenLeave = new Map(); // route -> function called when the screen is left
 let activeRoute = null;
 let navToken = 0;
 let firstRoute = true;
@@ -40,6 +40,7 @@ async function showRoute() {
     await new Promise((r) => setTimeout(r, EXIT_MS));
     if (token !== navToken) return; // a newer navigation started
   }
+  if (prev && prev !== next) screenLeave.get(activeRoute)?.();
   if (prev) {
     prev.classList.remove('is-leaving', 'is-entering');
     prev.hidden = true;
@@ -69,27 +70,6 @@ function labelForRoute(route) {
   }
   return 'This step';
 }
-
-/* ---------------------------------------------------------------- Helpers */
-
-function icon(id, cls = 'icon') {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', cls);
-  svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', `${ICONS}#${id}`);
-  svg.append(use);
-  return svg;
-}
-
-function el(tag, props = {}, children = []) {
-  const node = document.createElement(tag);
-  Object.assign(node, props);
-  node.append(...children);
-  return node;
-}
-
-const timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
 /* ---------------------------------------------------------------- Home */
 
@@ -140,16 +120,24 @@ function renderRecent(s) {
   const items = s ? s.recent : [];
   const list = $('#recent-list');
   list.replaceChildren(
-    ...items.map((item) =>
-      el('li', { className: 'recent-item' }, [
-        el('span', { className: 't-body-lg', textContent: item.text }),
-        el('time', {
-          className: 'recent-time',
-          dateTime: new Date(item.at).toISOString(),
-          textContent: timeFmt.format(item.at),
-        }),
-      ]),
-    ),
+    ...items.map((item) => {
+      const btn = el('button', { type: 'button', className: 'recent-item', 'aria-label': `Sign again: ${item.text}` }, [
+        el('span', { className: 'recent-text' }, [
+          el('span', { className: 't-body-lg', textContent: item.text }),
+          el('time', {
+            className: 'recent-time',
+            dateTime: new Date(item.at).toISOString(),
+            textContent: timeFmt.format(item.at),
+          }),
+        ]),
+        icon('replay', 'icon icon-sm'),
+      ]);
+      btn.addEventListener('click', () => {
+        talk.queue({ text: item.text, glosses: item.glosses });
+        location.hash = '#talk';
+      });
+      return el('li', {}, [btn]);
+    }),
   );
   list.hidden = items.length === 0;
   $('#recent-empty').hidden = items.length > 0;
@@ -224,6 +212,18 @@ session.subscribe((s) => {
   renderUrgent(s);
   if (!s) bannerHiddenAt = 0;
 });
+
+/* ---------------------------------------------------------------- Talk and Sign clips */
+
+// The pack in use: the running visit's pack, otherwise the one picked on Home.
+const currentPack = () => getPack(session.current()?.packId || selectedPack.id);
+
+const talk = initTalk({ getPack: currentPack, session });
+screenEnter.set('talk', () => talk.enter());
+screenLeave.set('talk', () => talk.leave());
+
+const clips = initClips();
+screenEnter.set('clips', () => clips.enter());
 
 /* ---------------------------------------------------------------- Welcome and Settings */
 

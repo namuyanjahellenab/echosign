@@ -1,6 +1,31 @@
 // Clinic service pack. Data only: no code.
-// Flow steps, questions, picture board, urgent rules and summary fields are
-// filled in during later phases.
+//
+// Each phrase or question has:
+//   id        unique within the pack
+//   text      the English shown to staff and patient
+//   gloss     the sign clips to play, in order (see glossary.js)
+//   altGloss  (optional) a different way to sign it, for "Rephrase"
+//   type      'yesno' | 'open' | 'number' | 'choice' | 'phrase'
+//   keywords  groups of words that point to this entry when staff type or speak.
+//             A group matches if any of its words is said.
+//   also      (optional) other ways staff may say it, matched as a whole
+
+const PLEASE_WAIT = {
+  id: 'please-wait', text: 'Please wait', gloss: ['PLEASE', 'WAIT'], type: 'phrase',
+  keywords: [['wait', 'waiting', 'moment', 'minute']],
+};
+const SIT_DOWN = {
+  id: 'sit-down', text: 'Please sit down', gloss: ['PLEASE', 'SIT'], type: 'phrase',
+  keywords: [['sit', 'seat', 'seated', 'chair']], also: ['have a seat', 'take a seat'],
+};
+const DOCTOR_COMING = {
+  id: 'doctor-coming', text: 'The doctor is coming', gloss: ['DOCTOR', 'COME'], type: 'phrase',
+  keywords: [['doctor', 'clinician', 'medic'], ['coming', 'come', 'comes', 'soon', 'arriving', 'here']],
+};
+const THANK_YOU = {
+  id: 'thank-you', text: 'Thank you', gloss: ['THANK-YOU'], type: 'phrase',
+  keywords: [['thank', 'thanks']],
+};
 
 export default {
   id: 'clinic',
@@ -9,9 +34,124 @@ export default {
   description: 'Reception, triage and summary',
   startLabel: 'Start clinic visit',
   firstRoute: 'reception',
+  person: 'patient',      // what the Deaf person is called in this pack
+
+  quickPhrases: [PLEASE_WAIT, SIT_DOWN, DOCTOR_COMING, THANK_YOU],
+
+  phrases: [
+    PLEASE_WAIT, SIT_DOWN, DOCTOR_COMING, THANK_YOU,
+    {
+      id: 'hello', text: 'Hello, welcome', gloss: ['HELLO', 'WELCOME'], type: 'phrase',
+      keywords: [['hello', 'hi', 'welcome', 'morning', 'afternoon', 'evening']],
+    },
+    {
+      id: 'follow-me', text: 'Please follow me', gloss: ['PLEASE', 'FOLLOW-ME'], type: 'phrase',
+      keywords: [['follow', 'come', 'this way']], also: ['come with me', 'this way please'],
+    },
+    {
+      id: 'show-me', text: 'Show me', gloss: ['SHOW-ME'], type: 'phrase',
+      keywords: [['show', 'point']],
+    },
+    {
+      id: 'understand', text: 'Do you understand?', gloss: ['YOU', 'UNDERSTAND'], type: 'yesno',
+      keywords: [['understand', 'clear', 'follow']],
+    },
+    {
+      id: 'interpreter-coming', text: 'An interpreter is coming', gloss: ['INTERPRETER', 'COME'], type: 'phrase',
+      keywords: [['interpreter', 'interpret', 'translator'], ['coming', 'come', 'soon', 'called']],
+    },
+    {
+      id: 'finished', text: 'We are finished. Thank you', gloss: ['FINISH', 'THANK-YOU'], type: 'phrase',
+      keywords: [['finished', 'finish', 'done', 'all', 'complete']],
+    },
+  ],
+
   steps: [
-    { route: 'reception', title: 'Reception' },
-    { route: 'triage', title: 'Triage' },
-    { route: 'summary', title: 'Visit summary' },
+    {
+      route: 'reception',
+      title: 'Reception',
+      questions: [
+        {
+          id: 'name', text: 'What is your name?', gloss: ['YOUR', 'NAME', 'WHAT'], type: 'open',
+          keywords: [['name', 'called']],
+        },
+        {
+          id: 'age', text: 'How old are you?', gloss: ['YOUR', 'AGE', 'HOW-MANY'], type: 'number',
+          keywords: [['old', 'age', 'years', 'born']],
+        },
+        {
+          id: 'confirm', text: 'Is this correct?', gloss: ['CORRECT'], type: 'yesno',
+          keywords: [['correct', 'right', 'true']],
+        },
+        {
+          id: 'sex', text: 'Are you female or male?', gloss: ['YOU', 'FEMALE', 'MALE', 'WHICH'], type: 'choice',
+          keywords: [['female', 'male', 'woman', 'man', 'sex', 'gender']],
+        },
+        {
+          id: 'reason', text: 'Why did you come today?', gloss: ['WHY', 'COME', 'TODAY'], type: 'open',
+          keywords: [['why', 'reason', 'problem', 'wrong', 'help'], ['come', 'came', 'today', 'here', 'visit']],
+          also: ['what brings you here', 'what is the problem', 'how can i help you'],
+        },
+      ],
+    },
+    {
+      route: 'triage',
+      title: 'Triage',
+      questions: [
+        {
+          id: 'pain', text: 'Do you have pain?', gloss: ['YOU', 'PAIN'], altGloss: ['HURT', 'YOU'], type: 'yesno',
+          keywords: [['pain', 'painful', 'hurt', 'hurting', 'hurts', 'ache', 'aching', 'sore']],
+          also: ['are you in pain'],
+        },
+        {
+          id: 'pain-where', text: 'Where is the pain?', gloss: ['PAIN', 'WHERE'], altGloss: ['SHOW-ME', 'PAIN', 'WHERE'], type: 'open',
+          keywords: [['where', 'which part', 'location', 'show'], ['pain', 'painful', 'hurt', 'hurts', 'hurting', 'ache', 'sore']],
+          also: ['where does it hurt'],
+        },
+        {
+          id: 'duration', text: 'How long have you had it?', gloss: ['PAIN', 'HOW-LONG'], altGloss: ['START', 'WHEN'], type: 'open',
+          keywords: [['how long', 'long', 'when', 'start', 'started', 'began', 'days', 'since']],
+          also: ['when did it start'],
+        },
+        {
+          id: 'fever', text: 'Do you have fever?', gloss: ['YOU', 'FEVER'], altGloss: ['BODY', 'HOT'], type: 'yesno',
+          keywords: [['fever', 'temperature', 'hot', 'feverish', 'malaria']],
+        },
+        {
+          id: 'cough', text: 'Are you coughing?', gloss: ['YOU', 'COUGH'], type: 'yesno',
+          keywords: [['cough', 'coughing']],
+        },
+        {
+          id: 'bleeding', text: 'Any bleeding?', gloss: ['BLEEDING'], altGloss: ['BLOOD'], type: 'yesno',
+          keywords: [['bleeding', 'bleed', 'blood']],
+        },
+        {
+          id: 'breathing', text: 'Any difficulty breathing?', gloss: ['BREATHE', 'DIFFICULT'], type: 'yesno',
+          keywords: [['breathing', 'breathe', 'breath', 'breathless', 'chest']],
+        },
+        {
+          id: 'allergies', text: 'Any allergies?', gloss: ['ALLERGY'], type: 'yesno',
+          keywords: [['allergy', 'allergies', 'allergic']],
+        },
+        {
+          id: 'medicines', text: 'Are you taking any medicines?', gloss: ['YOU', 'MEDICINE', 'TAKE'], altGloss: ['MEDICINE', 'NOW'], type: 'yesno',
+          keywords: [['medicine', 'medicines', 'medication', 'drugs', 'tablets', 'pills']],
+        },
+        {
+          id: 'pregnant', text: 'Are you pregnant?', gloss: ['YOU', 'PREGNANT'], type: 'yesno',
+          keywords: [['pregnant', 'pregnancy', 'expecting']],
+        },
+      ],
+    },
+    {
+      route: 'summary',
+      title: 'Visit summary',
+      questions: [
+        {
+          id: 'recap', text: 'Let me check your answers', gloss: ['CHECK', 'YOUR', 'ANSWER'], type: 'phrase',
+          keywords: [['check', 'answers', 'recap', 'summary']],
+        },
+      ],
+    },
   ],
 };

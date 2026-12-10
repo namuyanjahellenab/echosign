@@ -17,7 +17,7 @@ function blank(packId) {
   return {
     packId: packId || null,
     startedAt: Date.now(),
-    recent: [],    // [{ text, at }] phrases signed in this visit
+    recent: [],    // [{ text, glosses, at }] pack phrases signed in this visit
     answers: {},   // filled in later phases
     urgent: [],    // [{ reason, at }]
   };
@@ -57,8 +57,8 @@ function ensure() {
   return session;
 }
 
-export function addRecent(text) {
-  ensure().recent.unshift({ text, at: Date.now() });
+export function addRecent({ text, glosses }) {
+  ensure().recent.unshift({ text, glosses: [...glosses], at: Date.now() });
   touch();
   emit();
 }
