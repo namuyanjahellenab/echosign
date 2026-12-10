@@ -4,3 +4,8 @@
 *.task binary
 # Third-party files stay byte-for-byte as downloaded (checksums in vendor/README.md).
 vendor/mediapipe/** -text
+vendor/tfjs/** -text
+assets/models/** -text
+vendor/three/** -text
+vendor/three-vrm/** -text
+*.vrm binary

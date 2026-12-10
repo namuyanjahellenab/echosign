@@ -53,3 +53,28 @@ curl -fL -o tfjs.tgz https://registry.npmjs.org/@tensorflow/tfjs/-/tfjs-4.22.0.t
 tar xzf tfjs.tgz package/dist/tf.min.js && mv package/dist/tf.min.js vendor/tfjs/ && rm -r package tfjs.tgz
 sha256sum vendor/tfjs/tf.min.js
 ```
+
+## three.js r187 (`vendor/three/`)
+
+3D renderer for the signing avatar. Licence: MIT (three.js authors, `vendor/three/LICENSE`).
+From https://registry.npmjs.org/three/-/three-0.187.0.tgz. Release 187 ships no
+`three.module.min.js`, so the module build is used (`three.module.js` imports `three.core.js`).
+
+| File | Path in the package | SHA-256 |
+|---|---|---|
+| `three.module.js` | `build/three.module.js` | `104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341` |
+| `three.core.js` | `build/three.core.js` | `613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578` |
+| `addons/loaders/GLTFLoader.js` | `examples/jsm/loaders/GLTFLoader.js` | `532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1` |
+| `addons/utils/BufferGeometryUtils.js` | `examples/jsm/utils/BufferGeometryUtils.js` | `7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7` |
+| `addons/utils/SkeletonUtils.js` | `examples/jsm/utils/SkeletonUtils.js` | `b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f` |
+
+## @pixiv/three-vrm 3.6.1 (`vendor/three-vrm/`)
+
+Loads and poses VRM avatars. Licence: MIT (pixiv Inc., `vendor/three-vrm/LICENSE`).
+`peerDependencies`: `three >=0.137`, so r187 is supported.
+
+| File | Source | SHA-256 |
+|---|---|---|
+| `three-vrm.module.min.js` | `lib/three-vrm.module.min.js` in https://registry.npmjs.org/@pixiv/three-vrm/-/three-vrm-3.6.1.tgz | `461425635022d4aa198911fcfa2a3ef6d38b1b2c8e91caa37b8fc8f1a10d6512` |
+
+The import map in `index.html` maps `three`, `three/addons/` and `@pixiv/three-vrm` to these files.
