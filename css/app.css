@@ -948,3 +948,63 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
   .pill { padding-right: var(--space-sm); }
   .urgent-banner { flex-wrap: wrap; font: var(--type-title-md); }
 }
+
+/* ---------- Camera view (sign tracking) ---------- */
+.pill-primary { background: var(--primary-container); color: var(--on-primary-container); }
+.cam { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
+.cam-stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  max-height: max(260px, calc(100vh - 260px));
+  background: #121819;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 2px solid var(--outline-variant);
+  transition: border-color var(--dur-state) var(--ease-state);
+}
+.cam-stage[data-framed="true"] { border-color: var(--success); }
+/* Mirrored for display only, like a mirror. The landmarks themselves are not flipped. */
+.cam-video, .cam-canvas, .cam-outline {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; transform: scaleX(-1);
+}
+.cam-stage.is-off .cam-video, .cam-stage.is-off .cam-canvas { visibility: hidden; }
+.cam-outline path {
+  fill: none; stroke: rgba(255, 255, 255, 0.7); stroke-width: 4;
+  stroke-dasharray: 14 10; stroke-linecap: round;
+  transition: stroke var(--dur-state) var(--ease-state);
+}
+.cam-stage[data-framed="true"] .cam-outline path { stroke: var(--success); stroke-dasharray: none; }
+.cam-stage.is-off .cam-outline path { stroke: var(--outline); }
+.cam-status { position: absolute; top: var(--space-sm); left: var(--space-sm); }
+.cam-message {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: center; gap: var(--space-sm);
+  padding: var(--space-lg);
+  background: rgba(18, 24, 25, 0.92);
+  overflow: auto;
+}
+.cam-message[hidden] { display: none; }
+.cam-message .progress { max-width: 360px; width: 100%; }
+.cam-hints { list-style: none; margin: 0; padding: 0; min-height: 40px; }
+.hint-chip {
+  display: inline-flex; align-items: center; gap: var(--space-xs);
+  min-height: 36px; padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--surface-container-high); color: var(--on-surface);
+  border: 1px solid var(--outline-variant);
+  font: var(--type-label-lg);
+}
+.hint-chip.is-ok { background: var(--success-container); color: var(--on-success-container); border-color: transparent; }
+.hint-chip.is-bad { border-color: var(--logo-yellow); }
+
+/* Camera check screen */
+.camcheck { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: var(--space-lg); align-items: start; }
+.camcheck-side { display: flex; flex-direction: column; gap: var(--space-md); }
+.camcheck-stats { margin: 0; display: grid; gap: var(--space-sm); }
+.camcheck-stats[hidden] { display: none; }
+.camcheck-stats div { display: flex; justify-content: space-between; gap: var(--space-md); border-bottom: 1px solid var(--outline-variant); padding-bottom: var(--space-xs); }
+.camcheck-stats dt { color: var(--on-surface-variant); font: var(--type-body-md); }
+.camcheck-stats dd { margin: 0; font: var(--type-label-lg); text-align: right; }
+@media (max-width: 899px) { .camcheck { grid-template-columns: 1fr; } }

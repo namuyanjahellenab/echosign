@@ -312,6 +312,17 @@
           </div>
 
           <div class="card settings-row">
+            <div class="settings-row-text">
+              <h2 class="t-title-lg">Camera check</h2>
+              <p class="t-body-md muted">Test the camera and sign tracking on this device. Nothing is recorded.</p>
+            </div>
+            <a class="btn btn-tonal" href="#camera-check">
+              <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#video"></use></svg>
+              <span>Open camera check</span>
+            </a>
+          </div>
+
+          <div class="card settings-row">
             <svg class="icon icon-lg success-icon" aria-hidden="true"><use href="./assets/icons/icons.svg#shield"></use></svg>
             <div class="settings-row-text">
               <h2 class="t-title-lg">About and privacy</h2>
@@ -323,6 +334,40 @@
             <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
             <span>Back to home</span>
           </a>
+        </div>
+      </section>
+
+      <!-- Camera check: tests camera + tracking. No frames, landmarks or video are kept. -->
+      <section class="screen screen-wide" data-route="camera-check" aria-labelledby="camcheck-title" hidden>
+        <div class="screen-bar">
+          <a class="btn btn-ghost" href="#settings">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
+            <span>Settings</span>
+          </a>
+          <h1 id="camcheck-title" class="t-title-lg" tabindex="-1">Camera check</h1>
+        </div>
+        <div class="camcheck">
+          <div id="camcheck-view" class="camcheck-view"></div>
+          <div class="card camcheck-side">
+            <p class="t-body-md muted">Sit so your head, shoulders and hands are inside the dashed outline. It turns green when you are well placed. The camera picture stays on this device; nothing is recorded or sent.</p>
+            <div class="btn-row">
+              <button id="camcheck-start" class="btn btn-primary" type="button">
+                <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#video"></use></svg>
+                <span>Start camera</span>
+              </button>
+              <button id="camcheck-stop" class="btn btn-tonal" type="button" hidden>
+                <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#close"></use></svg>
+                <span>Stop camera</span>
+              </button>
+            </div>
+            <dl id="camcheck-stats" class="camcheck-stats" hidden>
+              <div><dt>Speed</dt><dd id="cc-fps">–</dd></div>
+              <div><dt>Runs on</dt><dd id="cc-delegate">–</dd></div>
+              <div><dt>Hands seen</dt><dd id="cc-hands">–</dd></div>
+              <div><dt>Light</dt><dd id="cc-light">–</dd></div>
+              <div><dt>Shoulder width</dt><dd id="cc-shoulders">–</dd></div>
+            </dl>
+          </div>
         </div>
       </section>
 

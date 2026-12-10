@@ -7,6 +7,7 @@ import { initWelcome } from './welcome.js';
 import { initTalk } from './talk.js';
 import { initClips } from './clips.js';
 import { clearClipCache } from './signs.js';
+import { initCameraCheck } from './screens/camera-check.js';
 import { $, el, icon, ICONS, timeFmt, reducedMotion } from './ui.js';
 
 const EXIT_MS = 150;
@@ -324,6 +325,12 @@ screenLeave.set('talk', () => talk.leave());
 
 const clips = initClips();
 screenEnter.set('clips', () => clips.enter());
+
+const cameraCheck = initCameraCheck();
+screenLeave.set('camera-check', () => cameraCheck.leave());
+// Never leave the camera on in the background.
+window.addEventListener('pagehide', () => cameraCheck.leave());
+document.addEventListener('visibilitychange', () => { if (document.hidden) cameraCheck.leave(); });
 
 /* ---------------------------------------------------------------- Visit flow, end and cleared */
 
