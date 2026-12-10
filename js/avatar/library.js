@@ -59,3 +59,19 @@ export async function findMotion(gloss, { drafts = false, test = false } = {}) {
 
 /** Forget cached files (after shipping or importing). */
 export function clearMotionCache() { index = null; cache.clear(); }
+
+/**
+ * Avatar status per gloss for the checklists: { GLOSS: { status: 'approved'|'draft'|'rejected', source } }.
+ * The chosen motion on this laptop wins, then the shipped file, then any take. Missing = not made.
+ */
+export async function motionStatuses() {
+  const [motions, takes, ship] = await Promise.all([
+    store.getAll('motions').catch(() => []), store.getAll('takes').catch(() => []), shippedIndex(),
+  ]);
+  const out = {};
+  for (const s of ship) if (!s.gloss.startsWith('_')) out[s.gloss] = { status: s.status, source: 'shipped' };
+  for (const t of takes) if (!out[t.gloss] || out[t.gloss].source === 'take') out[t.gloss] = { status: t.review?.status || 'draft', source: 'take' };
+  for (const m of motions) out[m.gloss] = { status: m.motion?.review?.status || 'draft', source: 'laptop' };
+  return out;
+}
+export const statusName = (s) => ({ approved: 'Approved', draft: 'Draft', rejected: 'Rejected' }[s] || 'Not made');

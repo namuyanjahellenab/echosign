@@ -279,7 +279,7 @@
             <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
             <span>Staff tools</span>
           </a>
-          <h1 id="clips-title" class="t-title-lg" tabindex="-1">Sign clips</h1>
+          <h1 id="clips-title" class="t-title-lg" tabindex="-1">Sign checklist</h1>
           <button id="clips-recheck" class="btn btn-tonal" type="button">
             <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#replay"></use></svg>
             <span>Check again</span>
@@ -289,22 +289,19 @@
         <div class="clips">
           <div class="clips-main">
             <div class="card clips-summary">
-              <p id="clips-count" class="t-headline-md" aria-live="polite">Checking clips…</p>
+              <p id="clips-count" class="t-headline-md" aria-live="polite">Checking signs…</p>
+              <p id="clips-sub" class="t-body-md"></p>
               <div class="progress" aria-hidden="true"><span id="clips-bar"></span></div>
-              <p class="t-body-md muted">Add each clip to <code>assets/signs/</code> as <code>GLOSS.mp4</code>, for example <code>PAIN.mp4</code>, then run <code>bash tools/list-assets.sh</code> so the app (and its offline copy) knows about them. Clips must be recorded by Deaf USL signers. See <code>assets/signs/README.md</code>.</p>
+              <p class="t-body-md muted">The avatar plays only signs captured from a Deaf signer and approved by a Deaf reviewer in the Sign studio. Pick a sign to open it there. A source video (<code>assets/signs/GLOSS.mp4</code>) is optional: the studio can track it instead of the live camera.</p>
             </div>
             <p id="clips-warning" class="notice" hidden></p>
             <div class="segmented" role="group" aria-label="Show">
               <button type="button" class="seg" data-filter="all" aria-pressed="true">All</button>
-              <button type="button" class="seg" data-filter="missing" aria-pressed="false">Missing</button>
-              <button type="button" class="seg" data-filter="recorded" aria-pressed="false">Recorded</button>
+              <button type="button" class="seg" data-filter="missing" aria-pressed="false">Still to do</button>
+              <button type="button" class="seg" data-filter="recorded" aria-pressed="false">Approved</button>
             </div>
             <ul id="clips-list" class="clips-list"></ul>
           </div>
-          <aside class="clips-preview" aria-labelledby="clips-preview-title">
-            <h2 id="clips-preview-title" class="t-title-md">Preview</h2>
-            <div id="clips-player"></div>
-          </aside>
         </div>
       </section>
 
@@ -608,8 +605,8 @@
               </a>
               <a class="tile" href="#clips">
                 <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#video"></use></svg>
-                <span class="tile-title">Sign clips</span>
-                <span class="tile-sub">See which clips are recorded</span>
+                <span class="tile-title">Sign checklist</span>
+                <span class="tile-sub">Which signs are approved, draft or not made</span>
               </a>
             </div>
           </div>

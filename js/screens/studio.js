@@ -13,7 +13,7 @@ import { CameraView } from '../vision/camera-view.js';
 import { loadStudioVision, detect } from '../vision/tracker.js';
 import { solveTake, buildMotion, defaultEdit, qualityReport, takeDuration, motionFile, FPS } from '../avatar/takes.js';
 import { sampleMotion } from '../avatar/motion.js';
-import { shippedIndex, clearMotionCache } from '../avatar/library.js';
+import { clearMotionCache, motionStatuses, statusName } from '../avatar/library.js';
 import { allShapes, saveShape, captureShape } from '../avatar/handshapes.js';
 import { restQuaternions } from '../avatar/rig.js';
 import { exportBundle, importBundle, exportRawTakes, importRawTakes, exportOne } from '../avatar/bundle.js';
@@ -43,18 +43,7 @@ export function initStudio() {
     return manifest;
   }
 
-  /** Status per gloss: the chosen motion on this laptop, else the shipped file, else takes. */
-  async function statuses() {
-    const [motions, takes, shipped] = await Promise.all([
-      store.getAll('motions').catch(() => []), store.getAll('takes').catch(() => []), shippedIndex(),
-    ]);
-    const out = {};
-    for (const s of shipped) if (!s.gloss.startsWith('_')) out[s.gloss] = { status: s.status, source: 'shipped' };
-    for (const t of takes) if (!out[t.gloss] || out[t.gloss].source !== 'laptop') out[t.gloss] = { status: t.review?.status || 'draft', source: 'take' };
-    for (const m of motions) out[m.gloss] = { status: m.motion?.review?.status || 'draft', source: 'laptop' };
-    return out;
-  }
-  const statusName = (s) => ({ approved: 'Approved', draft: 'Draft', rejected: 'Rejected' }[s] || 'Not made');
+  const statuses = motionStatuses;
 
   async function expressionsHave() {
     try { await ensureStage(); await stage.ready; return stage.report.all; } catch { return null; }

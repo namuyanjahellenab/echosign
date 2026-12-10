@@ -1,7 +1,10 @@
-// Sign clips checklist: which glosses from assets/signs/manifest.json have a recorded clip.
-import { $, $$, el, icon, reducedMotion } from './ui.js';
-import { SignPlayer, findClip, probeClip, clearClipCache } from './signs.js';
+// Sign checklist: for every gloss in assets/signs/manifest.json, the avatar motion's status
+// (Approved / Draft / Not made) and whether a source video exists in assets/signs/ (used only
+// as a source for the Sign studio). This is how staff see what is left to capture.
+import { $, $$, el, icon } from './ui.js';
+import { findClip, probeClip, clearClipCache } from './signs.js';
 import { PACKS, packEntries } from './packs/index.js';
+import { motionStatuses, statusName } from './avatar/library.js';
 
 const MANIFEST = './assets/signs/manifest.json';
 
@@ -20,12 +23,11 @@ async function pool(items, limit, fn) {
 }
 
 export function initClips() {
-  const player = new SignPlayer($('#clips-player'), { idleText: 'Pick a sign from the list to preview it.' });
   const list = $('#clips-list');
   let glosses = [];       // manifest entries
-  let recorded = new Map(); // gloss -> url | null
+  let recorded = new Map(); // gloss -> url | null (source video)
+  let motion = {};          // gloss -> { status }
   let filter = 'all';
-  let selected = null;
   let loading = null;
 
   async function load(force = false) {
@@ -47,6 +49,7 @@ export function initClips() {
       const stale = manifestProblems();
       const urls = await pool(glosses, 8, (g) => findClip(g.gloss));
       recorded = new Map(glosses.map((g, i) => [g.gloss, urls[i]]));
+      motion = await motionStatuses().catch(() => ({}));
 
       // "Check again" also asks the server about clips the list says are missing, to catch
       // clips that were added without rerunning tools/list-assets.sh.
@@ -89,24 +92,29 @@ export function initClips() {
 
   function render() {
     const total = glosses.length;
-    const done = glosses.filter((g) => recorded.get(g.gloss)).length;
-    $('#clips-count').textContent = `${done} of ${total} recorded`;
+    const st = (g) => motion[g.gloss]?.status;
+    const done = glosses.filter((g) => st(g) === 'approved').length;
+    const drafts = glosses.filter((g) => st(g) === 'draft').length;
+    const videos = glosses.filter((g) => recorded.get(g.gloss)).length;
+    $('#clips-count').textContent = `${done} of ${total} signs approved`;
+    $('#clips-sub').textContent = `${drafts} draft · ${total - done - drafts} not made or rejected · ${videos} source videos`;
     $('#clips-bar').style.width = total ? `${(done / total) * 100}%` : '0';
 
     const shown = glosses.filter((g) => {
-      const has = !!recorded.get(g.gloss);
-      return filter === 'all' || (filter === 'recorded' ? has : !has);
+      const ok = st(g) === 'approved';
+      return filter === 'all' || (filter === 'recorded' ? ok : !ok);
     });
 
     if (!shown.length) {
       list.replaceChildren(el('li', { className: 'empty-state' }, [
-        el('p', { textContent: filter === 'recorded' ? 'No clips recorded yet.' : 'Every clip is recorded.' }),
+        el('p', { textContent: filter === 'recorded' ? 'No signs approved yet.' : 'Every sign is approved.' }),
       ]));
       return;
     }
 
     list.replaceChildren(...shown.map((g) => {
       const has = !!recorded.get(g.gloss);
+      const s = st(g);
       const uses = g.usedBy || [];
       const usedText = uses.length
         ? `Used in: ${uses.slice(0, 2).map((u) => u.text).join(' · ')}${uses.length > 2 ? ` and ${uses.length - 2} more` : ''}`
@@ -114,27 +122,21 @@ export function initClips() {
       const row = el('button', {
         type: 'button',
         className: 'clip-row',
-        'aria-current': String(g.gloss === selected),
       }, [
-        el('span', { className: `clip-status ${has ? 'is-recorded' : 'is-missing'}` }, [
-          has ? icon('check', 'icon icon-sm') : null,
-          el('span', { textContent: has ? 'Recorded' : 'Missing' }),
+        el('span', { className: `clip-status ${s === 'approved' ? 'is-recorded' : 'is-missing'}` }, [
+          s === 'approved' ? icon('check', 'icon icon-sm') : null,
+          el('span', { textContent: statusName(s) }),
         ]),
         el('span', { className: 'clip-text' }, [
           el('span', { className: 'clip-gloss', textContent: g.gloss }),
           el('span', { className: 'clip-meaning', textContent: g.meaning }),
+          el('span', { className: 'clip-used', textContent: has ? 'Source video: yes' : 'Source video: no' }),
           usedText ? el('span', { className: 'clip-used', textContent: usedText }) : null,
         ]),
         icon('chevron-right', 'icon icon-sm'),
       ]);
-      row.addEventListener('click', () => {
-        selected = g.gloss;
-        for (const r of $$('.clip-row', list)) r.setAttribute('aria-current', String(r === row));
-        player.play({ glosses: [g.gloss], text: g.meaning });
-        if (window.matchMedia('(max-width: 899px)').matches) {
-          $('#clips-player').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
-        }
-      });
+      // Opens the sign in the Sign studio, where its takes can be captured, edited and reviewed.
+      row.addEventListener('click', () => { location.hash = `#studio/${encodeURIComponent(g.gloss)}`; });
       return el('li', {}, [row]);
     }));
   }

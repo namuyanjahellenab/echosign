@@ -62,6 +62,27 @@ The full recording guide is in [`assets/signs/README.md`](assets/signs/README.md
 After changing a pack (`js/packs/*.js`), also run `node tools/build-sign-manifest.mjs` to
 refresh the list of glosses the packs use.
 
+## Move and ship avatar signs
+
+Approved signs live first in the IndexedDB of the laptop where they were captured. To share them:
+
+- **Laptop to laptop:** Staff tools → Sign studio → **Export approved motions** writes one
+  `echosign-YYYYMMDD.echosign-motions.json` file. On the other laptop, **Import motions** checks
+  every motion, merges them by sign and date and reports *"Added 9, updated 2, skipped 1"*. If
+  both laptops have an approved version of the same sign, it asks which one to keep.
+  **Export raw takes** / **Import raw takes** move the captured landmark numbers (no video), so
+  another laptop can re-solve them with **Re-solve all drafts**.
+- **To every device (ship with the app):**
+  1. In the Sign studio, open the sign and press **Export** on its approved take (or export the
+     bundle and copy out the motions you want). Each file is `<GLOSS>.motion.json`.
+  2. Copy the files into `assets/avatar/signs/`.
+  3. Run `bash tools/build-motion-index.sh` (writes `assets/avatar/signs/index.json`).
+  4. Run `bash tools/list-assets.sh` (offline list; the cache version changes by itself).
+  5. Commit and push.
+
+The player looks for a sign in this order: an approved motion on this laptop, then a shipped
+approved file, otherwise it shows *"Sign not made yet: PAIN"*.
+
 ## Works offline
 
 After the first visit online, EchoSign works with no internet: every file it needs, including
