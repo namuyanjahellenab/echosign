@@ -1229,3 +1229,21 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 @media (max-width: 899px) { .mirror { grid-template-columns: 1fr; } }
 .mirror-side { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
 .mirror-note { max-width: 1400px; margin: 0 auto var(--space-md); }
+
+/* ---------- Sign studio ---------- */
+.studio { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-lg); }
+.studio-table th[scope="row"] { font: var(--type-label-lg); letter-spacing: 0.04em; }
+.studio-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-md); }
+@media (max-width: 699px) { .studio-side { grid-template-columns: 1fr; } }
+.studio-skel, .studio-video { width: 100%; aspect-ratio: 4 / 3; background: var(--stage); border-radius: var(--radius-lg); object-fit: contain; display: block; }
+.studio-avatar .avt-stage, .studio-editor .avt-stage { width: 100%; }
+.studio-quality { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--space-xs); }
+.studio-take-list, .studio-mini-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.studio-take { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); padding: var(--space-md); border: 1px solid var(--outline-variant); border-radius: var(--radius-md); }
+.studio-mini-list li { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+.studio-editor { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: var(--space-lg); align-items: start; }
+@media (max-width: 999px) { .studio-editor { grid-template-columns: 1fr; } }
+.studio-editor-main, .studio-editor-side { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+.studio-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-sm) var(--space-md); align-items: center; }
+.studio-lanes { display: flex; flex-direction: column; gap: var(--space-md); }
+.studio-lane { width: 100%; height: 36px; background: var(--stage); border-radius: var(--radius-sm); }

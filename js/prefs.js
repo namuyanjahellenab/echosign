@@ -15,6 +15,7 @@ const KEYS = {
   signSpeed: 'echosign.signSpeed',    // '0.5' … '1.5'
   lang: 'echosign.lang',              // UI language, see js/lang/index.js
   staffPin: 'echosign.staffPin',      // salted SHA-256 hash of the staff PIN, never the PIN
+  studioConsent: 'echosign.studioConsent',     // '1' once staff have read the Sign studio consent note
   recorderConsent: 'echosign.recorderConsent', // '1' once staff have read the volunteer consent note
   testingMode: 'echosign.testingMode',         // '1': recognition/avatar testing mode (staff only)
 };

@@ -591,6 +591,11 @@
                 <span class="tile-title">Train model</span>
                 <span class="tile-sub">Teach sign recognition from the samples</span>
               </a>
+              <a class="tile" href="#studio">
+                <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#avatar"></use></svg>
+                <span class="tile-title">Sign studio</span>
+                <span class="tile-sub">Capture, clean up and approve the avatar's signs</span>
+              </a>
               <a class="tile" href="#mirror">
                 <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#avatar"></use></svg>
                 <span class="tile-title">Avatar copies me</span>
@@ -832,6 +837,18 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- Sign studio (staff): capture, clean up, review and export avatar motions -->
+      <section class="screen screen-wide" data-route="studio" aria-labelledby="studio-title" hidden>
+        <div class="screen-bar">
+          <a id="studio-back" class="btn btn-ghost" href="#staff">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
+            <span>Staff tools</span>
+          </a>
+          <h1 id="studio-title" class="t-title-lg" tabindex="-1">Sign studio</h1>
+        </div>
+        <div id="studio-root" class="studio"></div>
       </section>
 
       <!-- Avatar copies me (staff): live check of the solver. Never shown to patients. -->

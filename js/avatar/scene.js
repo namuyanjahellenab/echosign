@@ -96,7 +96,7 @@ export function loadAvatar() {
 
     scene.add(vrm.scene);
     const report = expressionReport(vrm);
-    shared = { renderer, scene, camera, vrm, bones, report, gltf };
+    shared = { renderer, scene, camera, vrm, bones, report, gltf, baseRotY: vrm.scene.rotation.y };
     applyQuats(restQuaternions());
     vrm.update(0);
     frameCamera();
@@ -218,6 +218,7 @@ export class AvatarStage {
     if (!shared) return;
     if (activeStage && activeStage !== this) activeStage.stopLoop();
     activeStage = this;
+    shared.vrm.scene.rotation.y = shared.baseRotY + (this.viewDeg || 0) * Math.PI / 180;
     if (shared.renderer.domElement.parentNode !== this.holder) this.holder.append(shared.renderer.domElement);
     this.resize();
   }
@@ -236,6 +237,12 @@ export class AvatarStage {
   get vrm() { return shared?.vrm || null; }
   get report() { return shared?.report || null; }
   get bones() { return shared?.bones || {}; }
+
+  /** Turn the avatar for review: 0 = front, 35 = three-quarter view. */
+  setView(deg) {
+    this.viewDeg = deg;
+    if (shared && activeStage === this) { shared.vrm.scene.rotation.y = shared.baseRotY + deg * Math.PI / 180; this.requestRender(); }
+  }
 
   setPose(quats) { if (shared) applyQuats(quats); }
   restPose() { if (shared) { applyQuats(restQuaternions()); this.setExpressions({}); } }
