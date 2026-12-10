@@ -418,6 +418,20 @@ export class AnswerPanel {
 
 /* ---------------------------------------------------------------- Number keypad with confirm */
 
+/** A question's unit is a word ('years') or { one: 'night', many: 'nights' }. */
+function unitWord(question, n) {
+  const u = question?.unit;
+  if (!u) return '';
+  if (typeof u === 'string') return u;
+  return Number(n) === 1 ? u.one : u.many;
+}
+
+/** "3 nights", "1 night", or just "3" when the question has no unit. */
+export function withUnit(n, question) {
+  const word = unitWord(question, n);
+  return word ? `${n} ${word}` : `${n}`;
+}
+
 export class NumberAnswer {
   /**
    * @param {HTMLElement} root
@@ -478,7 +492,7 @@ export class NumberAnswer {
   start(question) {
     this.question = question;
     this.value = '';
-    this.unit.textContent = question?.unit || '';
+    this.unit.textContent = unitWord(question, 2); // plural form beside the display
     this.showPad();
   }
 
@@ -501,7 +515,7 @@ export class NumberAnswer {
         if (this.question?.confirm) {
           this.pad.hidden = true;
           this.confirmView.hidden = false;
-          this.confirmValue.textContent = `${this.value}${this.question.unit ? ` ${this.question.unit}` : ''}`;
+          this.confirmValue.textContent = withUnit(this.value, this.question);
           this.h.onConfirmShown?.();
         } else {
           this.finish();
@@ -518,8 +532,7 @@ export class NumberAnswer {
 
   finish() {
     const n = Number(this.value);
-    const text = `${n}${this.question?.unit ? ` ${this.question.unit}` : ''}`;
-    this.h.onAnswer({ kind: 'number', value: n, text });
+    this.h.onAnswer({ kind: 'number', value: n, text: withUnit(n, this.question) });
     this.value = '';
     this.showPad();
   }

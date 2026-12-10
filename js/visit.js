@@ -4,7 +4,7 @@
 //   summary    answer cards, recap to the person, end the visit
 import { $, el, fill, icon, timeFmt } from './ui.js';
 import { SignPlayer } from './signs.js';
-import { AnswerPanel, NumberAnswer, ChoiceBoard } from './boards.js';
+import { AnswerPanel, NumberAnswer, ChoiceBoard, withUnit } from './boards.js';
 import { speak, canSpeak, stopSpeaking } from './speech.js';
 import { stepRoute, findQuestion, answerUrgency } from './packs/index.js';
 
@@ -242,7 +242,7 @@ export function initVisit({ session, getPack, onEndRequested }) {
       if (q.input === 'number') {
         const n = Number(v);
         if (!Number.isFinite(n) || n < 0 || (q.max && n > q.max)) { input.setCustomValidity(`Enter a number from 0 to ${q.max}`); input.reportValidity(); return; }
-        receive({ kind: 'staff', value: n, text: `${n}${q.unit ? ` ${q.unit}` : ''}` });
+        receive({ kind: 'staff', value: n, text: withUnit(n, q) });
       } else {
         receive({ kind: 'staff', value: v, text: v });
       }
@@ -454,7 +454,9 @@ export function initVisit({ session, getPack, onEndRequested }) {
     const input = $('#edit-input');
     $('#edit-title').textContent = `Edit ${label.toLowerCase()}`;
     $('#edit-form').querySelector('label').textContent = label;
-    input.value = a ? a.text : '';
+    const fq = findQuestion(pack, questionId);
+    const isNumber = fq?.input === 'number';
+    input.value = a ? (isNumber && typeof a.value === 'number' ? String(a.value) : a.text) : '';
     dialog.returnValue = '';
     dialog.showModal();
     input.focus();
@@ -463,8 +465,8 @@ export function initVisit({ session, getPack, onEndRequested }) {
       if (dialog.returnValue === 'save') {
         const v = input.value.trim();
         if (v) {
-          const q = findQuestion(pack, questionId);
-          session.editAnswer(questionId, v, q?.text || label);
+          const text = isNumber && /^\d+$/.test(v) ? withUnit(Number(v), fq) : v; // "35" -> "35 years"
+          session.editAnswer(questionId, text, fq?.text || label);
           keepFocus(renderStaff);
           if (step.kind === 'summary') renderRecap();
         }

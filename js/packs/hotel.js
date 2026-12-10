@@ -103,11 +103,11 @@ export default {
           keywords: [['name', 'called']],
         },
         {
-          id: 'guests', label: 'Guests', input: 'number', confirm: true, max: 20, text: 'How many guests?', gloss: ['PEOPLE', 'HOW-MANY'], type: 'number',
+          id: 'guests', label: 'Guests', input: 'number', confirm: true, max: 20, unit: { one: 'guest', many: 'guests' }, text: 'How many guests?', gloss: ['PEOPLE', 'HOW-MANY'], type: 'number',
           keywords: [['guests', 'guest', 'people', 'persons', 'adults', 'children']],
         },
         {
-          id: 'nights', label: 'Nights', input: 'number', confirm: true, max: 90, text: 'How many nights?', gloss: ['NIGHT', 'HOW-MANY'], type: 'number',
+          id: 'nights', label: 'Nights', input: 'number', confirm: true, max: 90, unit: { one: 'night', many: 'nights' }, text: 'How many nights?', gloss: ['NIGHT', 'HOW-MANY'], type: 'number',
           keywords: [['nights', 'night', 'days', 'stay', 'staying', 'long']],
         },
         {
