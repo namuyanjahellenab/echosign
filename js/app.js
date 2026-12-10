@@ -11,6 +11,7 @@ import { initCameraCheck } from './screens/camera-check.js';
 import { initSettings } from './screens/settings.js';
 import { initStaff, STAFF_ROUTES, isUnlocked as staffUnlocked } from './screens/staff.js';
 import { initRecorder } from './screens/recorder.js';
+import { initTraining } from './screens/training.js';
 import { applyAppearance } from './appearance.js';
 import { loadLang } from './lang/index.js';
 import { $, el, icon, ICONS, timeFmt, reducedMotion } from './ui.js';
@@ -342,6 +343,10 @@ screenEnter.set('staff', (param) => staff.enter(param));
 const recorder = initRecorder();
 screenEnter.set('record', () => recorder.enter());
 screenLeave.set('record', () => recorder.leave());
+
+const training = initTraining();
+screenEnter.set('train', () => training.enter());
+screenLeave.set('train', () => training.leave());
 
 const cameraCheck = initCameraCheck();
 screenLeave.set('camera-check', () => cameraCheck.leave());

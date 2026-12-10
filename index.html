@@ -240,6 +240,7 @@
           </section>
           <section class="pane pane-staff" aria-labelledby="visit-staff-label">
             <h2 id="visit-staff-label" class="pane-label">Staff</h2>
+            <p id="visit-signing" class="notice signing-note" role="status" hidden><svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#hand"></use></svg><span>Patient is signing…</span></p>
             <div id="visit-staff" class="staff-body"></div>
           </section>
         </div>
@@ -575,6 +576,11 @@
                 <span class="tile-title">Record signs</span>
                 <span class="tile-sub">Samples from volunteer signers, for sign recognition</span>
               </a>
+              <a class="tile" href="#train">
+                <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#chart"></use></svg>
+                <span class="tile-title">Train model</span>
+                <span class="tile-sub">Teach sign recognition from the samples</span>
+              </a>
               <a class="tile" href="#clips">
                 <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#video"></use></svg>
                 <span class="tile-title">Sign clips</span>
@@ -720,6 +726,89 @@
                 </label>
               </div>
               <p id="rec-file-status" class="t-label-lg" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Train model (staff) -->
+      <section class="screen screen-wide" data-route="train" aria-labelledby="train-title" hidden>
+        <div class="screen-bar">
+          <a class="btn btn-ghost" href="#staff">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#arrow-left"></use></svg>
+            <span>Staff tools</span>
+          </a>
+          <h1 id="train-title" class="t-title-lg" tabindex="-1">Train model</h1>
+        </div>
+        <div class="train">
+          <div class="train-main">
+            <div class="card rec-card">
+              <h2 class="t-title-lg">Sign answers for patients</h2>
+              <p id="train-recog" class="t-body-lg train-recog" role="status"></p>
+              <p id="train-rules" class="t-body-md muted"></p>
+              <div class="set-row">
+                <div class="set-row-text">
+                  <label class="set-label-strong" for="train-testing">Testing mode</label>
+                  <p class="set-hint" id="train-testing-hint">Allows signs recorded by only 1 signer, for trying things out. Everything recognised is labelled "testing". Turn it off for real use.</p>
+                </div>
+                <input id="train-testing" class="switch" type="checkbox" role="switch" aria-describedby="train-testing-hint">
+              </div>
+            </div>
+            <div class="card rec-card">
+              <h2 class="t-title-lg">Samples</h2>
+              <p id="train-summary" class="t-body-md muted"></p>
+              <p id="train-empty" class="t-body-md">No samples yet. Use <a href="#record">Record signs</a> first.</p>
+              <div id="train-table-wrap" class="table-wrap">
+                <table id="train-table" class="table">
+                  <thead><tr><th scope="col">Sign</th><th scope="col">Samples</th><th scope="col">Signers</th><th scope="col">Read correctly</th><th scope="col">Needs</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="train-side">
+            <div class="card rec-card">
+              <h2 class="t-title-lg">Train</h2>
+              <p class="t-body-md muted">Training takes a few minutes and runs on this laptop. Keep this screen open.</p>
+              <div class="btn-row">
+                <button id="train-start" class="btn btn-primary" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#chart"></use></svg>
+                  <span>Train model</span>
+                </button>
+                <button id="train-stop" class="btn btn-tonal" type="button" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#close"></use></svg>
+                  <span>Stop</span>
+                </button>
+              </div>
+              <div id="train-progress" class="progress" aria-hidden="true" hidden><span id="train-bar"></span></div>
+              <p id="train-status" class="t-body-md" role="status" aria-live="polite"></p>
+            </div>
+            <div id="train-results" class="card rec-card" hidden>
+              <h2 class="t-title-lg">Results</h2>
+              <p id="train-overall" class="t-body-lg"></p>
+              <h3 id="train-confusion-title" class="t-title-md">Mixed up most often</h3>
+              <ul id="train-confusion" class="train-confusion"></ul>
+              <p id="train-skipped" class="t-body-md muted" hidden></p>
+            </div>
+            <div class="card rec-card">
+              <h2 class="t-title-lg">Model on this laptop</h2>
+              <p id="train-model-info" class="t-body-md"></p>
+              <div class="btn-row">
+                <button id="train-rollback" class="btn btn-tonal" type="button" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#replay"></use></svg>
+                  <span>Roll back</span>
+                </button>
+                <button id="train-export" class="btn btn-tonal" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#download"></use></svg>
+                  <span>Export model</span>
+                </button>
+                <label class="btn btn-tonal file-btn">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#upload"></use></svg>
+                  <span>Import model</span>
+                  <input id="train-import" type="file" multiple accept=".json,.bin">
+                </label>
+              </div>
+              <p id="train-file-status" class="t-label-lg" role="status" aria-live="polite"></p>
             </div>
           </div>
         </div>

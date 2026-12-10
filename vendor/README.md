@@ -34,3 +34,22 @@ curl -fL -o vendor/mediapipe/hand_landmarker.task https://storage.googleapis.com
 curl -fL -o vendor/mediapipe/pose_landmarker_lite.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
 sha256sum vendor/mediapipe/*.* vendor/mediapipe/wasm/*
 ```
+
+## TensorFlow.js 4.22.0 (`vendor/tfjs/`)
+
+Trains and runs the sign recogniser in the browser (staff "Train model" screen and patient
+"Sign" answers). Loaded only when needed. Licence: Apache-2.0 (Google).
+
+| File | Source | SHA-256 |
+|---|---|---|
+| `tf.min.js` (1.4 MB) | `dist/tf.min.js` in https://registry.npmjs.org/@tensorflow/tfjs/-/tfjs-4.22.0.tgz | `300dfae273d20b4046f46a06d735688f03675a807561e9bcb5f664eb2f3d2831` |
+
+It uses the graphics card (WebGL) when there is a real one, otherwise the processor.
+
+Download again (Git Bash):
+
+```
+curl -fL -o tfjs.tgz https://registry.npmjs.org/@tensorflow/tfjs/-/tfjs-4.22.0.tgz
+tar xzf tfjs.tgz package/dist/tf.min.js && mv package/dist/tf.min.js vendor/tfjs/ && rm -r package tfjs.tgz
+sha256sum vendor/tfjs/tf.min.js
+```

@@ -1146,6 +1146,36 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 .rec-sample { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border: var(--border-strong) solid var(--outline-variant); border-radius: var(--radius-md); }
 .rec-sample-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
+/* Sign answers (patient) */
+.segmented-wide[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.segmented-wide[data-count="1"] { grid-template-columns: 1fr; }
+.seg[hidden] { display: none; }
+.sign-view[hidden], .sign-result[hidden], .sign-intro[hidden], .sign-cam[hidden], .signing-note[hidden] { display: none; }
+.sign-answer { display: flex; flex-direction: column; gap: var(--space-md); }
+.sign-intro { display: flex; flex-direction: column; gap: var(--space-md); align-items: flex-start; }
+.sign-status { margin: 0; min-height: 1.5em; font: var(--type-title-md); }
+.sign-result { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-md); border-radius: var(--radius-lg); background: var(--surface-container); border: var(--border-strong) solid var(--primary); }
+.sign-guess { margin: 0; font: var(--type-display); color: var(--primary); }
+.sign-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-sm); }
+.signing-note { margin-bottom: var(--space-sm); font-weight: 600; }
+
+/* Train model */
+.train { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: var(--space-lg); align-items: start; }
+@media (max-width: 899px) { .train { grid-template-columns: 1fr; } }
+.train-main, .train-side { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+.train-progress[hidden], #train-progress[hidden], #train-results[hidden], #train-table-wrap[hidden] { display: none; }
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font: var(--type-body-md); }
+.table th, .table td { text-align: left; padding: var(--space-sm); border-bottom: var(--border-strong) solid var(--outline-variant); vertical-align: top; }
+.table thead th { font: var(--type-label-md); color: var(--on-surface-variant); }
+.table tbody th { font-weight: 400; }
+.train-label { display: block; }
+.train-note { color: var(--on-surface-variant); }
+.train-note.is-ok { color: var(--success); }
+.train-recog { margin: 0; font-weight: 600; color: var(--on-surface-variant); }
+.train-recog.is-ok { color: var(--success); }
+.train-confusion { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--space-xs); }
+
 /* PIN dialog */
 .pin-field { display: flex; flex-direction: column; gap: var(--space-xs); }
 .pin-field[hidden] { display: none; }
