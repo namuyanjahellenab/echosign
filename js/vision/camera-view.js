@@ -11,6 +11,7 @@ import { fastMode } from '../prefs.js';
 const STATUS = {
   off: { text: 'Camera off', cls: 'pill-neutral' },
   starting: { text: 'Starting…', cls: 'pill-neutral' },
+  getting: { text: 'Getting ready…', cls: 'pill-neutral' },
   adjust: { text: 'Adjust position', cls: 'pill-neutral' },
   ready: { text: 'Ready', cls: 'pill-success' },
   watching: { text: 'Watching…', cls: 'pill-primary' },
@@ -84,6 +85,7 @@ export class CameraView {
   get running() { return this.tracker.running; }
 
   async start() {
+    this.previewing = false;
     this.message.hidden = true;
     this.stage.classList.remove('is-off');
     this.setStatus('starting');
@@ -137,15 +139,28 @@ export class CameraView {
 
   state(s) {
     this.o.onState?.(s.state, s);
+    if (s.state === 'preview') {
+      // The camera picture shows at once; the models finish loading behind it.
+      this.previewing = true;
+      this.message.hidden = true;
+      this.setStatus('getting');
+      if (s.progress > 0 && s.progress < 1) this.pill.textContent = `Getting ready… ${Math.round(s.progress * 100)}%`;
+      return;
+    }
+    if (s.state === 'loading' && this.previewing) {
+      if (s.progress > 0 && s.progress < 1) this.pill.textContent = `Getting ready… ${Math.round(s.progress * 100)}%`;
+      return;
+    }
     if (s.state === 'loading') {
       this.showMessage({
-        title: 'Loading sign tracking…',
+        title: 'Opening the camera…',
         text: s.progress > 0 ? `${Math.round(s.progress * 100)}%. The first time takes a little while; after that it loads from this device.` : 'Asking for the camera…',
         progress: s.progress,
       });
       return;
     }
     if (s.state === 'ready') {
+      this.previewing = false;
       this.message.hidden = true;
       this.setStatus(this.framed ? 'ready' : 'adjust');
       return;

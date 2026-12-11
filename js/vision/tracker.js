@@ -9,7 +9,8 @@
 //   tracker.stop();          // stops every camera track at once
 //
 // States passed to onState({ state, ... }):
-//   loading {progress 0..1}  ready  denied  no-camera  busy  unsupported  error {message}
+//   loading {progress 0..1}  preview (camera picture showing, models still loading)
+//   ready  denied  no-camera  busy  unsupported  error {message}
 //
 // Each frame passed to onFrame(frame):
 //   { t, aspect, hands: { left, right }, pose, framing }   (aspect = video width / height)
@@ -265,6 +266,17 @@ function cpuVision() {
   return cpuModels;
 }
 
+/**
+ * Load the tracking models in the background before the camera is needed (when a staff or
+ * patient screen opens), so the camera starts tracking at once. Waits for an idle moment so
+ * the screen itself is not slowed. Safe to call many times.
+ */
+export function preloadVision({ studio = false, fast = true } = {}) {
+  if (!visionSupport().ok) return;
+  const go = () => (studio ? loadStudioVision(null, fast) : loadVision()).catch(() => {});
+  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500);
+}
+
 /** Load MediaPipe once; later calls share the same models. onProgress(0..1) while loading. */
 export function loadVision(onProgress) {
   if (onProgress) {
@@ -340,6 +352,8 @@ export class Tracker {
     this.video.muted = true;
     this.video.playsInline = true;
     try { await this.video.play(); } catch { /* autoplay of a muted camera is allowed; ignore */ }
+    // Show the picture straight away; tracking joins in when its models are ready.
+    if (token === this.startToken) this.onState({ state: 'preview', progress: lastProgress });
 
     const mod = await models;
     if (token !== this.startToken) {
@@ -352,6 +366,17 @@ export class Tracker {
     if (mod.err) {
       this.stop();
       this.onState({ state: 'error', message: `Sign tracking could not start: ${mod.err.message || mod.err}` });
+      return false;
+    }
+    // Let the first camera frame paint before tracking starts: the first detection is slow
+    // (the models warm up), and it must not hold back the picture.
+    if (this.video.readyState < 2) {
+      await new Promise((r) => { this.video.addEventListener('loadeddata', r, { once: true }); setTimeout(r, 2000); });
+    }
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+    if (token !== this.startToken) {
+      cam.stream.getTracks().forEach((t) => t.stop());
+      if (this.stream === cam.stream) this.stream = null;
       return false;
     }
     this.models = mod.m;

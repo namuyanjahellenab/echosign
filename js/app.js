@@ -1,6 +1,6 @@
 // EchoSign Web: app shell, router and Home screen.
 import * as session from './session.js';
-import { getPref, setPref } from './prefs.js';
+import { getPref, setPref, fastMode } from './prefs.js';
 import { PACKS, getPack, firstRoute as packFirstRoute, stepRoute } from './packs/index.js';
 import { initVisit } from './visit.js';
 import { initWelcome } from './welcome.js';
@@ -14,6 +14,7 @@ import { initRecorder } from './screens/recorder.js';
 import { initTraining } from './screens/training.js';
 import { initAvatarTest } from './screens/avatar-test.js';
 import { initMirror } from './screens/mirror.js';
+import { preloadVision } from './vision/tracker.js';
 import { initStudio } from './screens/studio.js';
 import { applyAppearance } from './appearance.js';
 import { loadLang } from './lang/index.js';
@@ -334,14 +335,14 @@ session.subscribe((s) => {
 const currentPack = () => getPack(session.current()?.packId || selectedPack.id);
 
 const talk = initTalk({ getPack: currentPack, session });
-screenEnter.set('talk', () => talk.enter());
+screenEnter.set('talk', () => { talk.enter(); preloadVision(); });
 screenLeave.set('talk', () => talk.leave());
 
 const clips = initClips();
 screenEnter.set('clips', () => clips.enter());
 
 const staff = initStaff();
-screenEnter.set('staff', (param) => staff.enter(param));
+screenEnter.set('staff', (param) => { staff.enter(param); preloadVision(); preloadVision({ studio: true, fast: fastMode() }); });
 
 const recorder = initRecorder();
 screenEnter.set('record', () => recorder.enter());
@@ -384,7 +385,7 @@ const visit = initVisit({
     $('#end-cancel').focus();
   },
 });
-screenEnter.set('visit', (stepId) => visit.enter(stepId));
+screenEnter.set('visit', (stepId) => { visit.enter(stepId); preloadVision(); });
 screenLeave.set('visit', () => visit.leave());
 
 $('#end-cancel').addEventListener('click', () => endDialog.close());

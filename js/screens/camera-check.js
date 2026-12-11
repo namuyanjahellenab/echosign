@@ -13,7 +13,7 @@ export function initCameraCheck() {
     label: 'Camera check',
     fallbacks: [{ label: 'Back to settings', icon: 'arrow-left', onClick: () => { location.hash = '#settings'; } }],
     onState(state, s) {
-      const on = state === 'loading' || state === 'ready';
+      const on = state === 'loading' || state === 'preview' || state === 'ready';
       startBtn.hidden = on;
       stopBtn.hidden = !on;
       stats.hidden = state !== 'ready';
