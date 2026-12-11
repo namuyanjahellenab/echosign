@@ -3,8 +3,9 @@
 EchoSign helps Deaf people who use Ugandan Sign Language (USL) talk with staff at a clinic
 or a hotel, in both directions:
 
-- **Staff → Deaf person:** staff speak or type. EchoSign plays the matching sign clips,
-  recorded by Deaf USL signers, with the English words in large text.
+- **Staff → Deaf person:** staff speak or type. A **signing avatar** signs the matching USL
+  signs, with the English words in large text. Every sign it plays was captured from a Deaf
+  USL signer and approved by a Deaf reviewer (see *The signing avatar* below).
 - **Deaf person → staff:** the person answers with big YES / NO buttons, a picture board
   (body parts, symptoms, hotel needs), by typing, or — once a model is trained and ready —
   by **signing** to the camera (always confirmed by the person before it is sent).
@@ -22,9 +23,10 @@ staff.
   samples passes the readiness rules (below). Even then every recognised answer is shown back
   ("Did you sign: YES?") and only sent when the person confirms it. After 2 misses it switches
   to the picture board or YES / NO buttons.
-- It never invents signs. Every sign is a real clip recorded by a Deaf USL signer. When a
-  clip has not been recorded yet, the app says so plainly: *"Sign not recorded yet: PAIN"*,
-  and shows the English words instead.
+- It never invents signs. The avatar only plays motions captured from a Deaf USL signer and
+  approved by a Deaf reviewer. It does not translate, generate or build new USL sentences, and
+  never swaps in a "closest" sign. When a sign has no approved motion yet, it says so plainly:
+  *"Sign not made yet: PAIN"*, shows the English words, and carries on with the next sign.
 
 ## Run it on your computer
 
@@ -41,26 +43,58 @@ The microphone (speech to text) needs Chrome or Edge and an internet connection,
 browser sends the audio to its own speech service. Offline, the mic is hidden and staff type
 or pick a question instead.
 
-## Add sign clips
+## The signing avatar
 
-The full recording guide is in [`assets/signs/README.md`](assets/signs/README.md). In short:
+The avatar (`assets/avatar/echosign.vrm`, a VRM model drawn with three.js) holds a calm rest
+pose and signs only captured, approved motions (`*.motion.json`: bone rotations over time). It
+does not breathe, sway or idle. *Reduce motion* does not stop signing (it is content); it makes
+the blends between signs instant. One renderer is shared by every screen.
 
-1. Record each sign with a Deaf USL signer. Name the file after its gloss: `PAIN.mp4`,
-   `THANK-YOU.mp4` (MP4 or WebM, capitals and hyphens, as listed in the Sign clips screen).
-2. Put the files in `assets/signs/`.
-3. Run, from the project folder (Git Bash on Windows, Terminal on Mac/Linux):
+**The stand-in model** is pixiv's *VRM1_Constraint_Twist_Sample* (VRM Public License 1.0:
+use, change and share allowed, credit not required), with its textures shrunk to 7.2 MB. Swap
+in your own by replacing `assets/avatar/echosign.vrm` (keep it under 15 MB; `tools/list-assets.sh`
+warns above that) and check it in **Staff tools → Avatar test**, which lists its bones and
+expressions and has sliders for the joints. The stand-in has no brow expressions (`browUp`,
+`browDown`), so it cannot show raised or furrowed brows; add them in VRoid Studio or Blender.
 
-   ```
-   bash tools/list-assets.sh
-   ```
+### Capture, clean up and approve a sign (Staff tools → Sign studio)
 
-   This updates the list of recorded clips and the offline file list. The offline cache
-   version is a hash of the files, so it changes by itself.
-4. Reload the app and open **Home → Sign clips**. Recorded clips show a green tick; tap one to
-   preview it. **Check again** also warns you if a clip is in the folder but step 3 was skipped.
+1. Pick the sign (the list shows *"12 of 67 approved"* and each sign's status), type the
+   signer code (S01…) and choose **Live camera** (3-2-1 countdown, Start/Stop; start and end
+   with the hands resting down) or **Video file** (an .mp4/.webm, for example a clip in
+   `assets/signs/`, tracked frame by frame and never copied).
+2. Watch the tracked skeleton (or the video) next to the avatar, with Replay and Slow, and read
+   the quality report (both hands found, low-confidence frames, jitter, "Right hand lost for
+   0.4 s at 1.1 s"). **Keep as draft** or **Discard**. Several takes per sign are fine; **Use this
+   take** picks the one the app plays.
+3. **Edit and review**: scrub and step frames; trim; set where the sign starts and ends
+   (the hold); speed 0.8×–1.2×; smoothing; **Mirror sign** for a left-handed signer.
+   **Handshape snap** fixes fingers (the weakest part of camera capture) over a time range with
+   a shape from the library (flat B, spread 5, fist A, S, index 1, V, bent V, C, O, claw, Y, L,
+   thumb up, relaxed); **Save current hand as handshape** adds USL handshapes. **Fix a frame**
+   nudges a wrist or elbow, eased over the frames around it. The **Face** lanes raise or lower a
+   whole expression.
+4. A Deaf reviewer watches it (normal and Slow, front and 3/4 view), types a reviewer code
+   (R01…) and presses **Approve** or **Reject with note**. Use the same number for the same
+   person (S03 and R03): nobody can approve a take they signed themselves unless testing mode is
+   on. **Any later edit sets the take back to Draft.**
 
-After changing a pack (`js/packs/*.js`), also run `node tools/build-sign-manifest.mjs` to
-refresh the list of glosses the packs use.
+**Re-solve all drafts** rebuilds every unapproved take from its stored landmarks with the
+current solver. **Avatar copies me** (Staff tools) shows the avatar following the camera live,
+to check the solver; nothing is recorded there.
+
+**Sign checklist** (Staff tools) shows every sign's status (Approved / Draft / Not made) and
+whether a source video exists; tap a sign to open it in the Sign studio.
+
+**Testing mode** (Train model screen, off by default) also plays Draft motions, with a
+yellow-outlined *"Draft sign, not reviewed"* label. Never use it in a real visit.
+
+### Source videos (optional)
+
+Clips in `assets/signs/` (`PAIN.mp4`, recorded by Deaf USL signers; see
+[`assets/signs/README.md`](assets/signs/README.md)) are now only a source for the Sign studio.
+Patients never see video. After adding clips run `bash tools/list-assets.sh`. After changing a
+pack (`js/packs/*.js`), run `node tools/build-sign-manifest.mjs` to refresh the sign list.
 
 ## Move and ship avatar signs
 
@@ -86,8 +120,9 @@ approved file, otherwise it shows *"Sign not made yet: PAIN"*.
 ## Works offline
 
 After the first visit online, EchoSign works with no internet: every file it needs, including
-the recorded clips, the sign tracking and recognition engines (`vendor/`, about 25 MB) and any
-shipped model, is stored on the device by a service worker (`sw.js`). The top bar shows
+the avatar and its shipped signs, the sign tracking and recognition engines and three.js
+(`vendor/`, about 38 MB, of which 13 MB are Sign studio-only tracking models) and any shipped
+model, is stored on the device by a service worker (`sw.js`). The top bar shows
 **Offline ready** once that is done. In Chrome or Edge, Home also offers **Install EchoSign** so
 it opens like an app.
 
@@ -99,7 +134,8 @@ script and reload twice. Or, in DevTools → Application → Service workers, ti
 **Update on reload**.
 
 To test offline: open the app once with Live Server running, then in DevTools → Network choose
-**Offline** and reload. Every screen and both flows keep working. (Live Server's own reload
+**Offline** and reload. Every screen and both flows keep working, the avatar loads and signs, and the Sign
+studio captures, edits and exports. (Live Server's own reload
 script may log a connection error while offline; that is Live Server, not EchoSign.)
 
 ## Privacy
@@ -113,9 +149,12 @@ script may log a connection error while offline; that is Live Server, not EchoSi
   welcome slides were seen, the chosen service, the Settings choices (theme, accent colour,
   high contrast, text size, reduce motion, sign speed, language) and the staff tools PIN as a
   salted SHA-256 hash, never the PIN itself.
-- The camera (Sign answers, camera check, Record signs) never stores or sends video. Patient
-  signing is turned into numbers in memory, used once, and dropped. Only volunteer samples
-  from the Record signs tool are saved, on the staff laptop, under signer codes.
+- The camera (Sign answers, camera check, Record signs, Sign studio, Avatar copies me) never
+  stores or sends video. Patient signing is turned into numbers in memory, used once, and
+  dropped. Only volunteer samples (Record signs) and Sign studio takes (landmark numbers and
+  motions) are saved, on the staff laptop, under signer and reviewer codes. A video file opened
+  in the Sign studio is read in the browser and never copied. Nothing leaves the laptop unless
+  staff export a file.
 - The microphone is the one feature that sends data out: speech goes to the browser maker's
   speech service while the mic is on. Use typing when that is not acceptable.
 
@@ -133,7 +172,8 @@ Home → **Staff tools** (4-digit PIN) has three tools:
    sign, how often it read held-out samples correctly (held-out signers when there are 2+),
    plus which signs get mixed up. The previous model is kept for **Roll back**. Models can be
    exported, imported, or shipped to every device in `assets/models/usl/`.
-3. **Sign clips**: the checklist of recorded clips.
+3. **Sign studio**, **Sign checklist**, **Avatar copies me** and **Avatar test**: see
+   *The signing avatar* above.
 
 **Readiness** (all in `js/ml/readiness.js`): a sign is used only with 20+ samples from 2+
 signers and 80%+ held-out accuracy. Recognition is on only when NOTHING is trained and 2+
@@ -141,7 +181,7 @@ answer signs are ready. **Testing mode** allows 1 signer; such answers are label
 
 **For patients**, *Sign* then becomes the first way to answer a question whose answers are
 ready signs. The camera runs only while answering by Sign (it stops when the person picks
-another way to answer or leaves), tracking pauses while sign clips play, the guess is limited to
+another way to answer or leaves), tracking pauses while the avatar signs, the guess is limited to
 the question's possible answers, and staff see "Patient is signing…" and "via sign, 86%".
 Patient signing is never stored.
 
@@ -168,18 +208,36 @@ js/session.js           the in-memory visit (the only place answers live)
 js/visit.js             clinic and hotel flows, driven by the packs
 js/talk.js              free Talk screen
 js/boards.js            YES/NO, picture board, typing board, number keypad
-js/signs.js             sign clip player
+js/signs.js             SignPlayer (the avatar, for patients) and the staff clip player
+js/avatar/              avatar: scene, rig, motion files, player, solver, filters, takes,
+                        handshapes, export/import bundles
 js/sign-answer.js       patient "Sign" answers (camera, confirm, fall back)
 js/vision/              camera, tracking (MediaPipe), features, sign segmenter, stick figure
 js/ml/                  samples store, model (TensorFlow.js), readiness rules, recognition
-js/screens/             settings, camera check, staff tools, recorder, training
-vendor/                 MediaPipe and TensorFlow.js, pinned (see vendor/README.md)
+js/screens/             settings, camera check, staff tools, recorder, training, Sign
+                        studio, Avatar copies me, Avatar test
+vendor/                 MediaPipe, TensorFlow.js, three.js and three-vrm, pinned (see vendor/README.md)
 assets/models/usl/      optional shipped sign recognition model
 js/packs/*.js           clinic and hotel content (questions, glosses, pictures)
-assets/signs/           recorded sign clips + recorded.json + manifest.json
+assets/avatar/          echosign.vrm + signs/ (shipped *.motion.json and index.json)
+assets/signs/           source videos (optional) + recorded.json + manifest.json
 sw.js                   offline service worker
 tools/list-assets.sh    rebuilds the offline file list and the recorded-clips list
+tools/build-motion-index.sh  lists the shipped avatar motions (assets/avatar/signs/index.json)
 tests.html              unit tests (open in a browser; made-up data, nothing stored)
 ```
 
 The `design/` folder holds the original design mockups. The app does not use it.
+
+## Known limits
+
+- Camera capture of **fingers and the face** is rough: plan to clean every sign up with
+  handshape snap and frame fixes before review.
+- **Facial grammar** depends on the avatar model's expressions. The stand-in has mouth shapes,
+  emotions and blink, but no brows, squint, cheek puff or tongue; tracked channels the model
+  cannot show are dropped, never faked.
+- The avatar plays only captured signs one after another. It does not translate English to USL
+  or build new USL sentences; the gloss lists come from the packs.
+- Sign answers (recognition) are offered only for the main answer panel, not yet for the
+  form-step number and choice boards.
+

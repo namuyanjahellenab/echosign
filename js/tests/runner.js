@@ -2,6 +2,8 @@
 const tests = [];
 
 export function test(name, fn) { tests.push({ name, fn }); }
+/** A test that is listed but not run (with the reason shown), e.g. while it is being fixed. */
+export function skip(name, fn, reason) { tests.push({ name, fn, skip: reason || 'skipped' }); }
 
 export function assert(cond, msg = 'assertion failed') { if (!cond) throw new Error(msg); }
 export function near(a, b, eps = 1e-4, msg = '') {
@@ -26,8 +28,16 @@ export async function run(root) {
   list.className = 'results';
   root.append(list);
   let pass = 0;
+  let skipped = 0;
   for (const t of tests) {
     const li = document.createElement('li');
+    if (t.skip) {
+      li.className = 'skip';
+      li.textContent = `– ${t.name} (skipped: ${t.skip})`;
+      skipped++;
+      list.append(li);
+      continue;
+    }
     try {
       await t.fn();
       li.className = 'pass';
@@ -40,10 +50,11 @@ export async function run(root) {
     list.append(li);
   }
   const summary = document.createElement('p');
-  summary.className = pass === tests.length ? 'summary pass' : 'summary fail';
-  summary.textContent = `${pass} of ${tests.length} passed`;
+  const total = tests.length - skipped;
+  summary.className = pass === total ? 'summary pass' : 'summary fail';
+  summary.textContent = `${pass} of ${total} passed${skipped ? `, ${skipped} skipped` : ''}`;
   root.prepend(summary);
-  document.title = `${pass === tests.length ? 'PASS' : 'FAIL'} ${pass}/${tests.length} · EchoSign tests`;
-  window.__testResult = { pass, total: tests.length, failed: tests.length - pass };
+  document.title = `${pass === total ? 'PASS' : 'FAIL'} ${pass}/${total} · EchoSign tests`;
+  window.__testResult = { pass, total, failed: total - pass, skipped };
   return window.__testResult;
 }

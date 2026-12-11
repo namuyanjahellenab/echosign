@@ -96,3 +96,13 @@ count=$(printf '%s\n' "$files" | wc -l | tr -d ' ')
 clipcount=$(printf '%s\n' "$clips" | grep -c . || true)
 size=$(du -ch $files | tail -1 | cut -f1)
 echo "sw.js: $count files ($size), $clipcount sign clips, VERSION $version"
+
+# ---- 4. avatar size check -----------------------------------------------------------------
+vrm=assets/avatar/echosign.vrm
+if [ -f "$vrm" ]; then
+  bytes=$(wc -c < "$vrm" | tr -d ' ')
+  if [ "$bytes" -gt 15728640 ]; then
+    echo "WARNING: $vrm is $((bytes / 1048576)) MB (over 15 MB). Phones will load it slowly." >&2
+    echo "  In VRoid Studio, export with smaller textures (1024 or 512 px) and fewer materials." >&2
+  fi
+fi
