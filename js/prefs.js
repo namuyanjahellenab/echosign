@@ -8,7 +8,8 @@ const KEYS = {
   welcomeSeen: 'echosign.welcomeSeen',
   pack: 'echosign.pack',
   theme: 'echosign.theme',            // 'light' (default) | 'dark' | 'auto'
-  accent: 'echosign.accent',          // see ACCENTS
+  accent: 'echosign.accent',          // see ACCENTS, or 'custom'
+  accentCustom: 'echosign.accentCustom', // JSON { a, b, angle }: the Custom accent (js/accent-math.js)
   contrast: 'echosign.contrast',      // 'normal' | 'high'
   textSize: 'echosign.textSize',      // 'small' | 'normal' | 'large' | 'xlarge'
   motion: 'echosign.motion',          // 'auto' | 'reduce' | 'full'
@@ -24,6 +25,7 @@ const KEYS = {
 // Swatch colours shown in Settings; the full palettes are in css/tokens.css.
 export const ACCENTS = [
   { id: 'brand', dark: '#A8C4F5', light: '#042B6E' }, // logo navy (default)
+  { id: 'orange', dark: '#F4771A', light: '#F4771A' }, // logo orange (fills; text uses a darker shade)
   { id: 'teal', dark: '#7CCBC5', light: '#00676A' },
   { id: 'blue', dark: '#8EC5FF', light: '#1B5FA6' },
   { id: 'green', dark: '#86D49A', light: '#256B37' },
@@ -34,7 +36,7 @@ export const ACCENTS = [
 
 const ALLOWED = {
   theme: ['dark', 'light', 'auto'],
-  accent: ACCENTS.map((a) => a.id),
+  accent: [...ACCENTS.map((a) => a.id), 'custom'],
   contrast: ['normal', 'high'],
   textSize: ['small', 'normal', 'large', 'xlarge'],
   motion: ['auto', 'reduce', 'full'],

@@ -4,6 +4,7 @@
 import { $, $$, el, icon } from '../ui.js';
 import { getPref, setPref, ACCENTS, SIGN_SPEED, signSpeed } from '../prefs.js';
 import { resolvedTheme } from '../appearance.js';
+import '../accent-math.js'; // globalThis.EchoAccent
 import { LANGS, loadLang, t } from '../lang/index.js';
 import { hasPin, setPin, verifyPin, clearPin, isValidPin, pinUsable } from '../staffpin.js';
 
@@ -16,23 +17,146 @@ export function initSettings() {
     }
   }
 
-  /* ---- accent swatches ---- */
+  /* ---- accent swatches, Custom colour, reset ---- */
   const accentBox = $('#set-accents');
+  const panel = $('#set-accent-panel');
+  const accentStatus = $('#set-accent-status');
+  const A = globalThis.EchoAccent;
+  const savedCustom = () => A.parse(getPref('accentCustom'));
+  const highContrast = () => getPref('contrast') === 'high';
+
+  function swatch(id, input, paint) {
+    const dot = el('span', { className: 'swatch-dot' }, [icon('check', 'icon icon-sm swatch-check')]);
+    paint(dot);
+    return el('label', { className: `swatch swatch-${id}` }, [
+      input, dot, el('span', { className: 'swatch-name', textContent: t(`settings.accent.${id}`) }),
+    ]);
+  }
+
   function renderAccents() {
     const theme = resolvedTheme();
     const current = getPref('accent');
-    accentBox.replaceChildren(...ACCENTS.map((a) => {
+    const fixed = ACCENTS.map((a) => {
       const input = el('input', { type: 'radio', name: 'set-accent', value: a.id, checked: a.id === current });
-      input.addEventListener('change', () => { if (input.checked) setPref('accent', a.id); });
-      const dot = el('span', { className: 'swatch-dot' }, [icon('check', 'icon icon-sm swatch-check')]);
-      dot.style.background = theme === 'light' ? a.light : a.dark;
-      return el('label', { className: 'swatch' }, [
-        input,
-        dot,
-        el('span', { className: 'swatch-name', textContent: t(`settings.accent.${a.id}`) }),
-      ]);
-    }));
+      input.addEventListener('change', () => { if (input.checked) { closePanel(); setPref('accent', a.id); } });
+      return swatch(a.id, input, (dot) => { dot.style.background = theme === 'light' ? a.light : a.dark; });
+    });
+    // Custom: shows the saved colour or gradient; choosing it (or tapping it again) opens the picker.
+    const saved = savedCustom();
+    const customInput = el('input', { type: 'radio', name: 'set-accent', value: 'custom', checked: current === 'custom', 'aria-controls': 'set-accent-panel' });
+    customInput.addEventListener('click', () => openPanel());
+    const custom = swatch('custom', customInput, (dot) => {
+      if (saved) dot.style.background = saved.b ? `linear-gradient(${saved.angle}deg, ${saved.a}, ${saved.b})` : saved.a;
+    });
+    accentBox.replaceChildren(...fixed, custom);
   }
+
+  function closePanel() { panel.hidden = true; panel.replaceChildren(); }
+
+  function openPanel() {
+    if (!panel.hidden) return;
+    const start = savedCustom() || { a: '#F4771A', b: '#042B6E', angle: 135 };
+    const state = { a: start.a, b: start.b || '#042B6E', angle: start.angle, gradient: !!start.b };
+
+    const modeName = 'set-accent-mode';
+    const mode = (value, label) => {
+      const input = el('input', { type: 'radio', name: modeName, value, checked: (value === 'gradient') === state.gradient });
+      input.addEventListener('change', () => { if (input.checked) { state.gradient = value === 'gradient'; update(); } });
+      return el('label', { className: 'seg' }, [input, el('span', { textContent: label })]);
+    };
+    const colourField = (key, label) => {
+      const picker = el('input', { type: 'color', className: 'color-input', id: `set-accent-${key}`, value: state[key].toLowerCase() });
+      const hexIn = el('input', { type: 'text', className: 'text-input hex-input', id: `set-accent-${key}-hex`, value: state[key], maxLength: 7, spellcheck: false, autocomplete: 'off', 'aria-label': `${label}, hex code` });
+      picker.addEventListener('input', () => { state[key] = picker.value.toUpperCase(); hexIn.value = state[key]; update(); });
+      hexIn.addEventListener('input', () => {
+        const v = hexIn.value.trim().replace(/^([0-9a-f]{6})$/i, '#$1');
+        if (/^#[0-9a-f]{6}$/i.test(v)) { state[key] = v.toUpperCase(); picker.value = v.toLowerCase(); update(); }
+      });
+      return el('div', { className: 'accent-pick' }, [
+        el('label', { className: 'set-label', htmlFor: `set-accent-${key}`, textContent: label }),
+        el('div', { className: 'accent-pick-row' }, [picker, hexIn]),
+      ]);
+    };
+    const second = colourField('b', 'Second colour');
+    const angle = el('input', { type: 'range', className: 'range', id: 'set-accent-angle', min: '0', max: '360', step: '5', value: String(state.angle) });
+    const angleOut = el('span', { className: 'set-value' });
+    angle.addEventListener('input', () => { state.angle = Number(angle.value); update(); });
+    const angleField = el('div', { className: 'accent-pick' }, [
+      el('div', { className: 'set-row-head' }, [el('label', { className: 'set-label', htmlFor: 'set-accent-angle', textContent: 'Gradient angle' }), angleOut]),
+      angle,
+    ]);
+
+    const preview = el('div', { className: 'accent-preview', role: 'img', 'aria-label': 'Preview of the chosen colour' }, [
+      el('div', { className: 'accent-preview-bar' }, [el('span', { textContent: 'EchoSign' }), el('span', { textContent: 'Settings' })]),
+      el('div', { className: 'accent-preview-body' }, [
+        el('span', { className: 'accent-preview-label', textContent: 'Welcome' }),
+        el('span', { className: 'btn btn-primary', textContent: 'Start clinic visit' }),
+        el('span', { className: 'accent-preview-chip', textContent: 'Selected' }),
+        el('a', { href: '#settings', tabIndex: -1, textContent: 'A link', onclick: (e) => e.preventDefault() }),
+      ]),
+    ]);
+    const check = el('p', { className: 'accent-check', id: 'set-accent-check', role: 'status', 'aria-live': 'polite' });
+    const save = el('button', { type: 'button', className: 'btn btn-primary', id: 'set-accent-save' }, [icon('check'), el('span', { textContent: 'Use this colour' })]);
+    const cancel = el('button', { type: 'button', className: 'btn btn-ghost', textContent: 'Cancel' });
+
+    let result = null;
+    function update() {
+      second.hidden = !state.gradient;
+      angleField.hidden = !state.gradient;
+      angleOut.textContent = `${state.angle}°`;
+      angle.setAttribute('aria-valuetext', `${state.angle} degrees`);
+      const value = { a: state.a, b: state.gradient ? state.b : null, angle: state.angle };
+      result = A.compute(value, resolvedTheme(), highContrast());
+      // Live preview: the computed colours on the preview only, not the whole app yet.
+      for (const [k, v] of Object.entries(result.vars)) preview.style.setProperty(k, v);
+      const name = (c) => (c === '#FFFFFF' ? 'white' : 'black');
+      check.classList.toggle('is-warn', result.red || !result.fillOk);
+      save.disabled = result.red;
+      if (result.red) {
+        check.textContent = 'Red is kept for HELP and urgent alerts, so it cannot be an accent colour. Pick another colour.';
+      } else if (!result.fillOk) {
+        check.textContent = `Warning: text on buttons and the header is hard to read on part of this ${state.gradient ? 'gradient' : 'colour'} (lowest ${result.fillRatio}:1 with ${name(result.fillText)} text; 4.5:1 is needed). Pick colours closer in brightness.`;
+      } else {
+        check.textContent = `Easy to read: ${name(result.fillText)} text on buttons and the header (${result.fillRatio}:1). `
+          + (result.textAdjusted
+            ? `Links and labels use a ${resolvedTheme() === 'dark' ? 'lighter' : 'darker'} shade, ${result.textColor}, so they stay readable (${result.textRatio}:1).`
+            : `Links and labels use the colour itself (${result.textRatio}:1).`);
+      }
+    }
+
+    save.addEventListener('click', () => {
+      if (!result || result.red) return;
+      setPref('accentCustom', JSON.stringify(result.value));
+      setPref('accent', 'custom');
+      closePanel();
+      renderAccents();
+      accentStatus.textContent = 'Custom colour saved on this device.';
+    });
+    cancel.addEventListener('click', () => { closePanel(); renderAccents(); });
+
+    panel.replaceChildren(
+      el('fieldset', { className: 'set-field' }, [
+        el('legend', { className: 'set-label', textContent: 'Custom colour' }),
+        el('div', { className: 'segmented seg-radio' }, [mode('single', 'One colour'), mode('gradient', 'Two-colour gradient')]),
+      ]),
+      el('div', { className: 'accent-pickers' }, [colourField('a', state.gradient ? 'First colour' : 'Colour'), second]),
+      angleField,
+      el('p', { className: 'set-hint', textContent: 'Used for buttons and the header. Preview:' }),
+      preview,
+      check,
+      el('div', { className: 'btn-row' }, [save, cancel]),
+    );
+    panel.hidden = false;
+    update();
+  }
+
+  $('#set-accent-reset').addEventListener('click', () => {
+    closePanel();
+    setPref('accentCustom', null);
+    setPref('accent', 'brand');
+    renderAccents();
+    accentStatus.textContent = 'EchoSign colours restored.';
+  });
 
   /* ---- fast mode (camera tracking and avatar) ---- */
   const fast = $('#set-fast');
@@ -152,7 +276,7 @@ export function initSettings() {
   }
 
   // The swatches show the light or dark version of each colour, so redraw on theme change.
-  window.addEventListener('echosign:pref', (e) => { if (e.detail.name === 'theme') renderAccents(); });
+  window.addEventListener('echosign:pref', (e) => { if (e.detail.name === 'theme' || e.detail.name === 'contrast') { renderAccents(); if (!panel.hidden) { closePanel(); openPanel(); } } });
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', renderAccents);
 
   renderAll();

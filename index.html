@@ -7,6 +7,7 @@
   <meta name="description" content="EchoSign helps Deaf people who use Ugandan Sign Language talk with staff.">
   <meta name="theme-color" content="#F5F7FB">
   <!-- Applies saved theme / text size before the first paint (plain script, runs at once). -->
+  <script src="./js/accent-math.js"></script>
   <script src="./js/theme-boot.js"></script>
   <!-- Bundled 3D libraries for the signing avatar (see vendor/README.md). -->
   <script type="importmap">
@@ -337,6 +338,15 @@
               <legend class="set-label" data-i18n="settings.accent">Accent colour</legend>
               <div id="set-accents" class="swatches"></div>
               <p class="set-hint" data-i18n="settings.accent.hint">Every colour keeps text easy to read. Red is only used for HELP and urgent alerts.</p>
+              <!-- Custom colour picker (js/screens/settings.js), opened by the Custom swatch -->
+              <div id="set-accent-panel" class="accent-panel" hidden></div>
+              <div class="btn-row">
+                <button id="set-accent-reset" class="btn btn-tonal" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#replay"></use></svg>
+                  <span data-i18n="settings.accent.reset">Reset to EchoSign colours</span>
+                </button>
+              </div>
+              <p id="set-accent-status" class="set-hint" role="status" aria-live="polite"></p>
             </fieldset>
 
             <div class="set-row">

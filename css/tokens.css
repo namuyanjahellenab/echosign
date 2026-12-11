@@ -56,6 +56,15 @@
   --on-success: #FFFFFF;
   --success-container: #D2F1E0;
   --on-success-container: #0A3A22;
+  /* Fills (primary buttons, selected segments, the header in a custom colour). Same as
+     --primary unless an accent sets them: the logo orange fills with navy text, while text
+     and icons on the page use a darker orange that stays readable. --primary-bg may be a
+     gradient (Custom accent), so only use it as a background. */
+  --primary-fill: var(--primary);
+  --on-primary-fill: var(--on-primary);
+  --primary-bg: var(--primary-fill);
+  --header-bg: var(--surface);
+  --on-header: var(--on-surface);
   /* Logo only */
   --logo-navy: #042B6E;
   --logo-orange: #F4771A;
@@ -128,7 +137,7 @@
 
 /* ---------------------------------------------------------------- Settings
    js/theme-boot.js and js/appearance.js set these attributes on <html>:
-     data-theme="light|dark"  data-accent="brand|teal|blue|green|purple|amber|slate"
+     data-theme="light|dark"  data-accent="brand|orange|teal|blue|green|purple|amber|slate|custom"
      data-contrast="high"  data-text="small|normal|large|xlarge"  data-motion="reduce|full"
    Every accent was checked for at least 4.5:1 contrast on every surface, in dark, light and
    both high-contrast modes. Red stays reserved for HELP and urgent; no accent is red. */
@@ -196,7 +205,9 @@
   --focus: #FFFFFF;
 }
 
-/* Accent colours, light theme ("brand", the logo navy, is the default above) */
+/* Accent colours, light theme ("brand", the logo navy, is the default above).
+   "custom" is computed in js/accent-math.js and set as inline styles on <html>. */
+:root[data-accent="orange"] { --primary: #A84A00; --on-primary: #FFFFFF; --primary-fill: #F4771A; --on-primary-fill: #042B6E; --primary-container: #FDE3CF; --on-primary-container: #5A2600; }
 :root[data-accent="teal"]   { --primary: #00676A; --on-primary: #FFFFFF; --primary-container: #C4ECE8; --on-primary-container: #00201F; }
 :root[data-accent="blue"]   { --primary: #1B5FA6; --on-primary: #FFFFFF; --primary-container: #D4E5FA; --on-primary-container: #001C38; }
 :root[data-accent="green"]  { --primary: #256B37; --on-primary: #FFFFFF; --primary-container: #CBEDD2; --on-primary-container: #00210C; }
@@ -205,6 +216,7 @@
 :root[data-accent="slate"]  { --primary: #44566E; --on-primary: #FFFFFF; --primary-container: #D7E2F0; --on-primary-container: #0F1B2A; }
 
 /* Accent colours, dark theme */
+:root[data-theme="dark"][data-accent="orange"] { --primary: #F4771A; --on-primary: #042B6E; --primary-fill: #F4771A; --on-primary-fill: #042B6E; --primary-container: #4A2408; --on-primary-container: #FFD9BF; }
 :root[data-theme="dark"][data-accent="teal"]   { --primary: #7CCBC5; --on-primary: #0A201F; --primary-container: #1C3F3D; --on-primary-container: #B9ECE7; }
 :root[data-theme="dark"][data-accent="blue"]   { --primary: #8EC5FF; --on-primary: #001D36; --primary-container: #16395C; --on-primary-container: #D1E4FF; }
 :root[data-theme="dark"][data-accent="green"]  { --primary: #86D49A; --on-primary: #00210E; --primary-container: #1F4A2B; --on-primary-container: #B9F0C6; }
