@@ -224,14 +224,51 @@ async function registerServiceWorker() {
   try {
     // A newer version took over (files changed and tools/list-assets.sh was rerun): re-read
     // the list of recorded clips from it. The page itself is not reloaded mid-visit.
-    navigator.serviceWorker.addEventListener('controllerchange', () => clearClipCache());
-    await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      clearClipCache();
+      if (updating) location.reload();
+    });
+    const reg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });
+    watchForUpdates(reg);
     await navigator.serviceWorker.ready;
     offlineReady = true;
     renderNetStatus();
   } catch {
     // No offline copy (e.g. a file in the list is missing). The app still works online.
   }
+}
+
+/* ---------------------------------------------------------------- Updates */
+
+// Every open (and every return to the screen) asks the server for a newer sw.js. A new
+// version installs in the background and then waits; the banner offers to switch. Nothing
+// reloads on its own, so a visit in progress is never cut off.
+let updating = false;
+
+function watchForUpdates(reg) {
+  const offer = () => { if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg); };
+  const track = (w) => w?.addEventListener('statechange', offer);
+  offer();
+  track(reg.installing);
+  reg.addEventListener('updatefound', () => track(reg.installing));
+  const check = () => { if (navigator.onLine) reg.update().catch(() => {}); };
+  check();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+}
+
+function showUpdate(reg) {
+  const banner = $('#update-banner');
+  // A reload erases the visit (it is only in memory), so say so while one is open.
+  $('#update-text').textContent = session.current()
+    ? 'Update available, tap to refresh (this ends the visit)'
+    : 'Update available, tap to refresh';
+  banner.hidden = false;
+  banner.onclick = () => {
+    if (!reg.waiting) { location.reload(); return; }
+    updating = true;
+    banner.disabled = true;
+    reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+  };
 }
 
 /* ---------------------------------------------------------------- Install app */
