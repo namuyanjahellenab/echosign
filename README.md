@@ -87,7 +87,9 @@ files are always tracked with the accurate models.
 
 **Re-solve all drafts** rebuilds every unapproved take from its stored landmarks with the
 current solver. **Avatar copies me** (Staff tools) shows the avatar following the camera live,
-to check the solver; nothing is recorded there.
+to check the solver; nothing is recorded there. It smooths strongly and ignores tiny movements
+(the avatar keeps still when you do), eases an arm down to rest when its hand is not seen, and
+its status line shows the frame rates and how long tracking, solving and drawing take.
 
 **Sign checklist** (Staff tools) shows every sign's status (Approved / Draft / Not made) and
 whether a source video exists; tap a sign to open it in the Sign studio.

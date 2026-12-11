@@ -1,6 +1,6 @@
 // Solver: tracked landmarks → bones, on made-up fixture frames.
 import { test, assert } from './runner.js';
-import { solveFrame, mirrorFrame, quatToEuler } from '../avatar/solver.js';
+import { solveFrame, mirrorFrame, quatToEuler, SolvePipeline, LIVE } from '../avatar/solver.js';
 import { restQuaternions } from '../avatar/rig.js';
 import { angleBetween } from '../avatar/motion.js';
 import { OneEuro, HandHold } from '../avatar/filters.js';
@@ -77,4 +77,42 @@ test('filters: One Euro smooths noise, a lost hand is held then flagged', () => 
   h2.update(pts, 0);
   assert(h2.update(far, 0.033).points === pts, 'outlier held back');
   assert(h2.update(far, 0.066).points === far, 'a real move is accepted on the next frame');
+});
+
+/** Body with the signer's right arm bent up in front (like holding a hand up). */
+function bentBody() {
+  const body = restBody();
+  body[14] = mp([-0.3, 0.3, 0.1]); body[16] = mp([-0.25, 0.55, 0.25]);
+  return body;
+}
+
+test('live mirror: an arm whose hand is not seen eases down to rest', () => {
+  const p = new SolvePipeline({ live: true });
+  let q;
+  for (let i = 0; i <= 30; i++) q = p.step({ pose: bentBody(), hands: { left: hand(0.2), right: hand(0.2, 'right') } }, i / 30).quats;
+  assert(angleBetween(q.rightLowerArm, rest.rightLowerArm) > 30, 'follows the bent arm while the hand is seen');
+  const t0 = 1;
+  const mid = p.step({ pose: bentBody(), hands: { left: hand(0.2), right: null } }, t0 + 0.6).quats; // past the 0.4 s hold
+  let end;
+  for (let i = 1; i <= 30; i++) end = p.step({ pose: bentBody(), hands: { left: hand(0.2), right: null } }, t0 + 0.6 + i / 30).quats;
+  assert(angleBetween(end.rightLowerArm, rest.rightLowerArm) < 1 && angleBetween(end.rightUpperArm, rest.rightUpperArm) < 1, 'at rest after the ease');
+  assert(angleBetween(end.rightIndexIntermediate, rest.rightIndexIntermediate) < 1, 'fingers relaxed too');
+  assert(angleBetween(mid.rightLowerArm, rest.rightLowerArm) > 1, 'eases, does not jump');
+  assert(angleBetween(end.leftLowerArm, rest.leftLowerArm) < 6, 'the seen arm still follows');
+});
+
+test('live mirror: tiny movements are ignored, real ones followed', () => {
+  const p = new SolvePipeline({ live: true });
+  const jitter = (pts, k) => pts.map((pt, i) => ({ ...pt, x: pt.x + 0.002 * Math.sin(k * 7 + i), y: pt.y + 0.002 * Math.cos(k * 5 + i) }));
+  let prev = null, maxMove = 0;
+  for (let i = 0; i < 90; i++) {
+    const q = p.step({ pose: jitter(restBody(), i), hands: { left: jitter(hand(0.2), i), right: jitter(hand(0.2, 'right'), i) } }, i / 30).quats;
+    if (i > 45 && prev) for (const b of ['rightUpperArm', 'rightLowerArm', 'rightHand', 'rightIndexProximal']) maxMove = Math.max(maxMove, angleBetween(q[b], prev[b]));
+    prev = q;
+  }
+  assert(maxMove < 0.1, `still while still: moved ${maxMove.toFixed(3)}°`);
+  let q;
+  for (let i = 0; i < 30; i++) q = p.step({ pose: bentBody(), hands: { left: hand(0.2), right: hand(0.2, 'right') } }, 3 + i / 30).quats;
+  assert(angleBetween(q.rightLowerArm, rest.rightLowerArm) > 30, 'a real movement still comes through');
+  assert(LIVE.deadDeg > 0);
 });

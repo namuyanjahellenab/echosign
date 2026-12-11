@@ -298,13 +298,27 @@ export { REST };
  * low: this frame used a held hand or had no body (shown as "low confidence").
  */
 export class SolvePipeline {
-  constructor({ mirror = false, expressions = null } = {}) {
+  /**
+   * @param {object} [o]
+   * @param {boolean} [o.mirror]        Mirror sign (left-handed signer)
+   * @param {string[]} [o.expressions]  expressions the avatar has
+   * @param {boolean} [o.live]          live mirror: stronger smoothing, a dead zone so the avatar
+   *                                    stays still when the person is still, and an arm whose hand
+   *                                    is not seen eases down to the rest pose
+   */
+  constructor({ mirror = false, expressions = null, live = false } = {}) {
     this.mirror = mirror;
     this.expressions = expressions;
-    this.pose = new PointsFilter({ minCutoff: 1.5, beta: 2 });
-    this.hand = { left: new PointsFilter({ minCutoff: 2, beta: 4 }), right: new PointsFilter({ minCutoff: 2, beta: 4 }) };
+    this.live = live;
+    this.pose = new PointsFilter(live ? LIVE.pose : { minCutoff: 1.5, beta: 2 });
+    const hp = live ? LIVE.hand : { minCutoff: 2, beta: 4 };
+    this.hand = { left: new PointsFilter(hp), right: new PointsFilter(hp) };
     this.hold = { left: new HandHold(), right: new HandHold() };
-    this.rot = new QuatFilter();
+    this.rot = new QuatFilter(live ? LIVE.rot : undefined);
+    this.restW = { left: 1, right: 1 }; // 0 = follows the tracking, 1 = at rest
+    this.out = {};                      // last pose sent out (for the dead zone and lost bones)
+    this.outExpr = {};
+    this.lastT = null;
   }
   /** frame: a tracker frame ({ world, face }) or a stored raw frame ({ pose, hands, face }). */
   step(frame, t) {
@@ -320,6 +334,78 @@ export class SolvePipeline {
     }
     const pose = f.pose ? this.pose.filter(f.pose, t) : null;
     const r = solveFrame({ pose, hands, face: f.face }, { expressions: this.expressions });
-    return { quats: this.rot.filter(r.quats, t), expr: r.expr, low: low.left || low.right || !pose, lost: r.lost };
+    let quats = this.rot.filter(r.quats, t);
+    let expr = r.expr;
+    if (this.live) {
+      const dt = this.lastT === null ? 0 : Math.min(0.25, Math.max(0, t - this.lastT));
+      quats = this.deadZone(quats);
+      quats = this.restLostArms(quats, hands, pose, dt);
+      Object.assign(this.out, quats); // what was sent out: the dead zone compares against it
+      expr = this.smoothExpr(expr);
+    }
+    this.lastT = t;
+    return { quats, expr, low: low.left || low.right || !pose, lost: r.lost };
   }
+
+  /** A side whose hand (or the whole body) is not seen eases to rest over LIVE.restEase s. */
+  restLostArms(quats, hands, pose, dt) {
+    const out = { ...quats };
+    for (const side of ['left', 'right']) {
+      const target = hands[side] && pose ? 0 : 1;
+      const step = dt / LIVE.restEase;
+      this.restW[side] = target > this.restW[side] ? Math.min(1, this.restW[side] + step) : Math.max(0, this.restW[side] - step);
+      const w = smoothstep(this.restW[side]);
+      if (w <= 0) continue;
+      for (const b of sideBones(side)) {
+        const from = quats[b] || this.out[b] || REST[b];
+        out[b] = w >= 1 ? REST[b] : slerpQ(from, REST[b], w);
+      }
+    }
+    return out;
+  }
+
+  /** Ignore tiny movements: a bone follows only the part of a turn beyond the dead zone. */
+  deadZone(quats) {
+    const out = {};
+    for (const [b, q] of Object.entries(quats)) {
+      const prev = this.out[b];
+      const dead = (b.includes('Thumb') || /Index|Middle|Ring|Little/.test(b) ? LIVE.deadFingers : LIVE.deadDeg) * DEG;
+      if (!prev) { out[b] = q; continue; }
+      const ang = 2 * Math.acos(Math.min(1, Math.abs(dot(prev, q) + prev[3] * q[3])));
+      out[b] = ang <= dead ? prev : slerpQ(prev, q, (ang - dead) / ang);
+    }
+    return out;
+  }
+
+  smoothExpr(expr) {
+    const out = {};
+    for (const k of new Set([...Object.keys(expr), ...Object.keys(this.outExpr)])) {
+      const prev = this.outExpr[k] ?? 0, v = expr[k] ?? 0;
+      const next = prev + (v - prev) * LIVE.exprFollow;
+      out[k] = Math.abs(next - prev) < LIVE.exprDead ? prev : Math.round(next * 100) / 100;
+    }
+    this.outExpr = out;
+    return out;
+  }
+}
+
+/** Live mirror tuning ("Avatar copies me"). */
+export const LIVE = {
+  pose: { minCutoff: 0.6, beta: 0.8 },   // One Euro on body points: lower = smoother
+  hand: { minCutoff: 0.8, beta: 1.5 },
+  rot: { minCutoff: 0.7, beta: 0.4 },
+  deadDeg: 1.5,       // arm, wrist, head: turns smaller than this are ignored
+  deadFingers: 3,     // fingers are noisier
+  exprFollow: 0.35,   // expressions move this share of the way each frame
+  exprDead: 0.04,
+  restEase: 0.45,     // s for a lost arm to ease down to rest (and back)
+};
+
+const smoothstep = (u) => u * u * (3 - 2 * u);
+const SIDE_BONES = {};
+function sideBones(side) {
+  if (!SIDE_BONES[side]) {
+    SIDE_BONES[side] = [`${side}UpperArm`, `${side}LowerArm`, `${side}Hand`, ...Object.keys(REST).filter((b) => b.startsWith(side) && /Thumb|Index|Middle|Ring|Little/.test(b))];
+  }
+  return SIDE_BONES[side];
 }

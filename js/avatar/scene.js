@@ -263,9 +263,25 @@ export class AvatarStage {
     this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(0); });
   }
 
-  draw(dt) {
-    shared.vrm.update(dt);
+  draw(dt, light = false) {
+    if (light) {
+      // Live mirror: copy the pose and expressions to the model, but skip the spring-bone
+      // physics (hair, clothes), which costs a lot on slow computers.
+      const v = shared.vrm;
+      v.humanoid?.update();
+      v.expressionManager?.update();
+      v.nodeConstraintManager?.update();
+    } else {
+      shared.vrm.update(dt);
+    }
     shared.renderer.render(shared.scene, shared.camera);
+  }
+
+  /** Draw right now (inside the caller's animation frame). light: skip spring bones. */
+  renderNow(light = false) {
+    if (!shared || activeStage !== this) return;
+    if (this.raf) { cancelAnimationFrame(this.raf); this.raf = 0; }
+    this.draw(0, light);
   }
 
   /**

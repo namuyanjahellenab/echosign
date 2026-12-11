@@ -50,6 +50,11 @@ export const VISION = {
   faceOffBelowFps: 10,        // face tracking stops when tracking falls below this…
   faceOnAboveFps: 18,         // …and comes back only above this (no flip-flopping)
   faceCheckFrames: 15,        // frames to wait after a change before judging the speed again
+  // Sign studio / live mirror: the avatar shares the graphics chip with tracking, so tracking on
+  // the processor can be faster there. Below this rate on the graphics chip, try the processor
+  // for a while and keep whichever is faster.
+  tryCpuBelowFps: 8,
+  abFrames: 30,
 };
 
 // Pose landmark indices (MediaPipe BlazePose, the person's own left/right).
@@ -350,6 +355,11 @@ export class Tracker {
       return false;
     }
     this.models = mod.m;
+    // Fast mode: the face starts off and comes on only once tracking has room for it.
+    this.faceOff = this.fast && !!this.models.face;
+    this.faceCheckAt = 0;
+    this.frameCount = 0;
+    this.ab = this.studio && this.models.delegate === 'GPU' ? { phase: 'gpu', at: 0 } : null;
     this.running = true;
     this.paused = false;
     this.onState({ state: 'ready', delegate: this.models.delegate });
@@ -376,6 +386,9 @@ export class Tracker {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this.loop);
     if (this.paused || this.video.readyState < 2) return;
+    // A host can take this animation frame for its own work (e.g. drawing the avatar), so
+    // tracking and drawing happen on alternate frames instead of piling into one.
+    if (this.beforeTick?.()) return;
     const now = performance.now();
     if (now - this.lastT < 1000 / VISION.maxFps) return; // at most ~20 fps
     // detectForVideo is synchronous, so a slow frame simply delays the next one (frames are
@@ -402,7 +415,10 @@ export class Tracker {
       this.onState({ state: 'error', message: `Tracking stopped: ${err.message || err}` });
       return;
     }
-    this.checkSpeed(performance.now() - t0);
+    const ms = performance.now() - t0;
+    this.trackMs = this.trackMs ? this.trackMs * 0.7 + ms * 0.3 : ms; // recent time per tracked frame
+    this.checkSpeed(ms);
+    this.compareDelegates();
 
     const { pose, hands, world, face } = res;
     const framing = this.framing(pose, hands, now);
@@ -431,6 +447,32 @@ export class Tracker {
       this.switching = false;
       if (this.running) this.onState({ state: 'ready', delegate: 'CPU' });
     }, () => { this.switching = false; });
+  }
+
+  /**
+   * Studio trackers: if the graphics chip is slow here, measure the processor too and keep the
+   * faster one. Runs once per start.
+   */
+  compareDelegates() {
+    const ab = this.ab;
+    if (!ab || ab.phase === 'done' || this.switching) return;
+    if (this.frameCount - ab.at < VISION.abFrames) return;
+    const key = this.fast ? 'fast' : 'full';
+    if (ab.phase === 'gpu') {
+      // Already moved to the processor by checkSpeed, or fast enough: nothing to compare.
+      if (this.models.delegate !== 'GPU' || this.fps >= VISION.tryCpuBelowFps) { ab.phase = 'done'; return; }
+      ab.gpuFps = this.fps;
+      ab.gpuModels = this.models;
+      this.switching = true;
+      studioCpuVision(this.fast).then((m) => {
+        this.models = m; this.fps = 0; ab.phase = 'cpu'; ab.at = this.frameCount; this.switching = false;
+      }, () => { ab.phase = 'done'; this.switching = false; });
+    } else if (ab.phase === 'cpu') {
+      ab.phase = 'done';
+      if (this.fps < ab.gpuFps * 0.9) { this.models = ab.gpuModels; this.fps = ab.gpuFps; }
+      else studioLoading[key] = Promise.resolve(this.models); // later starts on this page use the processor
+      if (this.running) this.onState({ state: 'ready', delegate: this.models.delegate });
+    }
   }
 
   /** Mean brightness 0..255 of the current frame, sampled twice a second. */
