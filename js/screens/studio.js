@@ -156,6 +156,11 @@ export function initStudio() {
     const info = el('p', { className: 't-body-md', 'aria-live': 'polite' });
     const importInput = el('input', { type: 'file', accept: '.json,application/json', className: 'visually-hidden', id: 'studio-import' });
     const rawInput = el('input', { type: 'file', accept: '.json,application/json', className: 'visually-hidden', id: 'studio-import-raw' });
+    const videosInput = el('input', { type: 'file', accept: 'video/mp4,video/webm', multiple: true, className: 'visually-hidden', id: 'studio-videos' });
+    videosInput.addEventListener('change', () => {
+      const files = [...videosInput.files]; videosInput.value = '';
+      if (files.length) renderBatch(files, list, info, renderListBody);
+    });
     importInput.addEventListener('change', async () => {
       const f = importInput.files[0]; importInput.value = '';
       if (!f) return;
@@ -193,6 +198,7 @@ export function initStudio() {
         el('h2', { className: 't-headline-md', textContent: `${count('approved')} of ${list.length} signs approved` }),
         el('p', { className: 't-body-md muted', textContent: `${count('draft')} draft, ${count('rejected')} rejected, ${list.length - count('approved') - count('draft') - count('rejected')} not made yet.` }),
         el('div', { className: 'btn-row' }, [
+          el('label', { className: 'btn btn-primary file-btn', htmlFor: 'studio-videos' }, [icon('upload'), el('span', { textContent: 'Upload several videos' })]), videosInput,
           el('button', { type: 'button', className: 'btn btn-tonal', onclick: () => resolveAll(info) }, [icon('replay'), el('span', { textContent: 'Re-solve all drafts' })]),
           el('button', { type: 'button', className: 'btn btn-tonal', onclick: async () => { const n = await exportBundle(); info.textContent = n ? `Exported ${n} approved motions.` : 'No approved motions to export yet.'; } }, [icon('download'), el('span', { textContent: 'Export approved motions' })]),
           el('label', { className: 'btn btn-tonal file-btn', htmlFor: 'studio-import' }, [icon('upload'), el('span', { textContent: 'Import motions' })]), importInput,
@@ -201,6 +207,7 @@ export function initStudio() {
         ]),
         info,
       ]),
+      el('div', { id: 'studio-batch' }),
       body,
     );
     renderListBody();
@@ -367,27 +374,147 @@ export function initStudio() {
     work.replaceChildren(el('div', { className: 'card rec-card' }, [el('h2', { className: 't-title-lg', textContent: 'Tracking the video, frame by frame' }), video, bar]));
     msg.textContent = 'Loading the trackers…';
     try {
-      await new Promise((res, rej) => { video.onloadeddata = res; video.onerror = () => rej(new Error('This video cannot be read here. Use an .mp4 or .webm file.')); });
-      // A video file is tracked frame by frame, not live, so it always uses the accurate models.
-      const models = await loadStudioVision(null, false);
-      const frames = [];
-      const step = 1 / FPS;
-      let ts = Math.round(performance.now());
-      for (let t = 0; t <= video.duration; t += step) {
-        if (!work.isConnected) return; // left the screen
-        video.currentTime = t;
-        await new Promise((r) => { video.onseeked = r; });
-        ts = Math.max(ts + 1, Math.round(performance.now()));
-        const f = detect(models, video, ts);
-        frames.push(rawFrame(f, t));
-        bar.firstChild.style.width = `${Math.round((t / video.duration) * 100)}%`;
-        msg.textContent = `Tracking… ${Math.round((t / video.duration) * 100)}%`;
-      }
+      const frames = await trackVideo(video, (pc) => {
+        bar.firstChild.style.width = `${pc}%`;
+        msg.textContent = `Tracking… ${pc}%`;
+      }, () => work.isConnected);
+      if (!frames) return; // left the screen
       afterCapture({ frames }, 'video', work, msg, refreshTakes, url);
     } catch (e) {
       URL.revokeObjectURL(url);
       msg.textContent = e.message || String(e);
     }
+  }
+
+  /**
+   * Track a loaded-or-loading <video> frame by frame. Returns the raw frames, or null when
+   * alive() turns false (the person left the screen). A video file is not live, so it always
+   * uses the accurate models.
+   */
+  async function trackVideo(video, onProgress, alive) {
+    if (video.readyState < 2) {
+      await new Promise((res, rej) => { video.onloadeddata = res; video.onerror = () => rej(new Error('This video cannot be read here. Use an .mp4 or .webm file.')); });
+    }
+    const models = await loadStudioVision(null, false);
+    const frames = [];
+    const step = 1 / FPS;
+    let ts = Math.round(performance.now());
+    for (let t = 0; t <= video.duration; t += step) {
+      if (!alive()) return null;
+      video.currentTime = t;
+      await new Promise((r) => { video.onseeked = r; });
+      ts = Math.max(ts + 1, Math.round(performance.now()));
+      frames.push(rawFrame(detect(models, video, ts), t));
+      onProgress(Math.round((t / video.duration) * 100));
+    }
+    return frames;
+  }
+
+  /* ------------------------------------------------------------ several video files at once */
+
+  /** The sign a file name points to, if it is in the sign list: "PAIN.mp4", "pain_2.webm", "Pain take 3.mp4". */
+  function glossFromName(name, list) {
+    const base = name.replace(/\.[^.]+$/, '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const known = new Set(list.map((g) => g.gloss));
+    if (known.has(base)) return base;
+    // Drop a trailing take number or word: PAIN-2, PAIN-TAKE-3, PAIN-S01.
+    const trimmed = base.replace(/(-(TAKE|T|S|V)?\d+)+$/, '');
+    return known.has(trimmed) ? trimmed : '';
+  }
+
+  function renderBatch(files, list, info, renderListBody) {
+    const box = $('#studio-batch');
+    const sInput = el('input', { className: 'text-input', id: 'studio-batch-signer', value: signer, placeholder: 'S01', autocomplete: 'off', maxLength: 4 });
+    sInput.addEventListener('input', () => { signer = sInput.value.trim().toUpperCase(); });
+    const rows = files.map((file, i) => {
+      const sel = el('select', { className: 'select', id: `studio-batch-sign-${i}`, 'aria-label': `Sign shown in ${file.name}` }, [
+        el('option', { value: '', textContent: 'Choose the sign…' }),
+        ...list.map((g) => el('option', { value: g.gloss, textContent: g.meaning ? `${g.gloss} (${g.meaning})` : g.gloss })),
+      ]);
+      sel.value = glossFromName(file.name, list);
+      const status = el('span', { className: 'pill pill-neutral', textContent: sel.value ? 'Ready' : 'Choose the sign' });
+      sel.addEventListener('change', () => { status.textContent = sel.value ? 'Ready' : 'Choose the sign'; });
+      return { file, sel, status };
+    });
+    const msg = el('p', { className: 't-body-md', 'aria-live': 'polite' });
+    const go = el('button', { type: 'button', className: 'btn btn-primary' }, [icon('upload'), el('span', { textContent: `Track all ${files.length}` })]);
+    const cancel = el('button', { type: 'button', className: 'btn btn-ghost', textContent: 'Cancel' });
+    const video = el('video', { className: 'visually-hidden', muted: true, playsInline: true, 'aria-hidden': 'true' });
+    let running = false;
+    cancel.addEventListener('click', () => { running = false; box.replaceChildren(); });
+
+    go.addEventListener('click', async () => {
+      if (!store.SIGNER_CODE.test(signer)) { msg.textContent = 'Enter the signer code first (S01, S02…). Never a name.'; sInput.focus(); return; }
+      const missing = rows.find((r) => !r.sel.value);
+      if (missing) { msg.textContent = `Choose the sign for ${missing.file.name}. Only signs in the sign list can be captured.`; missing.sel.focus(); return; }
+      running = true;
+      go.disabled = true;
+      rows.forEach((r) => { r.sel.disabled = true; r.status.textContent = 'Waiting'; });
+      const have = await expressionsHave();
+      let kept = 0;
+      for (const [n, r] of rows.entries()) {
+        if (!running || !box.isConnected) return;
+        msg.textContent = `Video ${n + 1} of ${rows.length}: ${r.file.name}`;
+        const url = URL.createObjectURL(r.file); // read in this tab only; never stored or uploaded
+        try {
+          video.src = url;
+          const frames = await trackVideo(video, (pc) => { r.status.textContent = `Tracking ${pc}%`; }, () => running && box.isConnected);
+          if (!frames) return;
+          r.status.textContent = 'Making the motion…';
+          await new Promise((res) => setTimeout(res));
+          const raw = { frames };
+          const take = {
+            id: store.newId(), gloss: r.sel.value, signer, method: 'video', createdAt: new Date().toISOString(),
+            raw, edit: defaultEdit(takeDuration(raw)), review: { status: 'draft', reviewer: '', date: '', notes: '' },
+          };
+          const solved = solveTake(raw, { mirror: take.edit.mirror, expressions: have });
+          take.quality = qualityReport(raw, solved);
+          try { take.motion = buildMotion(take, solved); } catch { throw new Error('nobody'); }
+          await store.put('takes', take);
+          if (!(await store.get('motions', take.gloss).catch(() => null))) await choose(take);
+          r.status.className = 'pill pill-success';
+          r.status.textContent = `Draft saved · both hands ${take.quality.bothHands}%`;
+          kept++;
+        } catch (e) {
+          // Neutral, not red: red is kept for HELP and urgent.
+          r.status.className = 'pill pill-neutral';
+          const m = e?.message || String(e);
+          r.status.textContent = m === 'nobody' ? 'Not saved: nobody seen'
+            : /cannot be read/.test(m) ? 'Not saved: cannot read this video' : `Not saved: ${m}`;
+        } finally {
+          video.removeAttribute('src');
+          video.load();
+          URL.revokeObjectURL(url);
+        }
+      }
+      running = false;
+      msg.textContent = `Done: ${kept} of ${rows.length} saved as drafts. Open each sign to edit and review them.`;
+      info.textContent = '';
+      cancel.textContent = 'Close';
+      renderListBody();
+    });
+
+    box.replaceChildren(el('div', { className: 'card rec-card' }, [
+      el('h2', { className: 't-title-lg', textContent: `${files.length} video files` }),
+      el('p', { className: 't-body-md muted', textContent: 'Check the sign shown in each file. Each one is tracked here, frame by frame, and saved as a draft take; the video itself is never saved.' }),
+      el('div', { className: 'set-field' }, [
+        el('label', { className: 'set-label-strong', htmlFor: 'studio-batch-signer', textContent: 'Signer code' }),
+        el('p', { className: 'set-hint', textContent: 'S01, S02… Never a name. The same signer for all these files.' }),
+        sInput,
+      ]),
+      el('table', { className: 'table studio-table studio-batch-table' }, [
+        el('thead', {}, [el('tr', {}, ['File', 'Sign', 'Status'].map((h) => el('th', { scope: 'col', textContent: h })))]),
+        el('tbody', {}, rows.map((r) => el('tr', {}, [
+          el('th', { scope: 'row', textContent: r.file.name }),
+          el('td', {}, [r.sel]),
+          el('td', {}, [r.status]),
+        ]))),
+      ]),
+      el('div', { className: 'btn-row' }, [go, cancel]),
+      msg,
+      video,
+    ]));
+    box.scrollIntoView?.({ block: 'start' });
   }
 
   async function afterCapture(raw, method, work, msg, refreshTakes, videoUrl) {
