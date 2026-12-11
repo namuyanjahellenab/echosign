@@ -217,8 +217,8 @@ window.addEventListener('offline', renderNetStatus);
 
 /* ---------------------------------------------------------------- Offline: service worker */
 
-// The worker installs only if it could save every file in its list (cache.addAll fails as a
-// whole otherwise), so an active worker means the app is really ready offline.
+// The worker caches every file in its list (sw.js). On each open the app asks it to fetch any
+// file still missing ("FILL"); "Offline ready" shows only once nothing is missing.
 async function registerServiceWorker() {
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   try {
@@ -230,9 +230,14 @@ async function registerServiceWorker() {
     });
     const reg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });
     watchForUpdates(reg);
-    await navigator.serviceWorker.ready;
-    offlineReady = true;
-    renderNetStatus();
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data?.type !== 'FILLED') return;
+      offlineReady = e.data.missing === 0;
+      renderNetStatus();
+    });
+    const active = (await navigator.serviceWorker.ready).active;
+    if (navigator.onLine) active?.postMessage({ type: 'FILL' });
+    else { offlineReady = true; renderNetStatus(); } // opened offline from the cache: it is working
   } catch {
     // No offline copy (e.g. a file in the list is missing). The app still works online.
   }

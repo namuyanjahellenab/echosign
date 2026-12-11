@@ -68,6 +68,15 @@ if [ -n "$spaced" ]; then
   exit 1
 fi
 
+# GitHub Pages runs Jekyll, which silently leaves out files and folders starting with _ (and
+# the worker then cannot cache them). The empty .nojekyll file at the top turns that off.
+underscored=$(printf '%s\n' "$files" | grep -E '(^|/)_' || true)
+if [ -n "$underscored" ] && [ ! -f .nojekyll ]; then
+  echo "These files start with _ and GitHub Pages would leave them out. Add an empty .nojekyll file:" >&2
+  printf '  %s\n' $underscored >&2
+  exit 1
+fi
+
 if command -v sha1sum >/dev/null 2>&1; then hash_cmd=sha1sum; else hash_cmd='shasum -a 1'; fi
 version=$(for f in $files; do printf '%s\n' "$f"; cat "$f"; done | $hash_cmd | cut -c1-10)
 
