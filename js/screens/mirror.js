@@ -43,7 +43,9 @@ export function initMirror() {
       const parts = [`${Math.round(cam.tracker.fps || 0)} frames a second`];
       if (r.lost.pose) parts.push('body not seen');
       if (r.lost.left && r.lost.right) parts.push('hands not seen');
-      if (!f.face) parts.push('face not seen');
+      if (cam.tracker.faceOff) parts.push('face paused to keep up (Fast mode)');
+      else if (!f.face) parts.push('face not seen');
+      if (cam.tracker.fast) parts.push('Fast mode on');
       info.textContent = parts.join(' · ');
     }
   }

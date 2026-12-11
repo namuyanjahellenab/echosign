@@ -79,6 +79,12 @@ expressions and has sliders for the joints. The stand-in has no brow expressions
    person (S03 and R03): nobody can approve a take they signed themselves unless testing mode is
    on. **Any later edit sets the take back to Draft.**
 
+**Fast mode** (Settings → Signing, on by default) makes *Avatar copies me* and live capture in
+the Sign studio quicker on slower computers: the lite body-tracking model, a 640×360 camera
+picture, face tracking paused while tracking runs under 10 frames a second (it comes back above
+18), and the avatar drawn at normal resolution. Turn it off for the most accurate capture. Video
+files are always tracked with the accurate models.
+
 **Re-solve all drafts** rebuilds every unapproved take from its stored landmarks with the
 current solver. **Avatar copies me** (Staff tools) shows the avatar following the camera live,
 to check the solver; nothing is recorded there.

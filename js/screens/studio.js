@@ -368,7 +368,8 @@ export function initStudio() {
     msg.textContent = 'Loading the trackers…';
     try {
       await new Promise((res, rej) => { video.onloadeddata = res; video.onerror = () => rej(new Error('This video cannot be read here. Use an .mp4 or .webm file.')); });
-      const models = await loadStudioVision();
+      // A video file is tracked frame by frame, not live, so it always uses the accurate models.
+      const models = await loadStudioVision(null, false);
       const frames = [];
       const step = 1 / FPS;
       let ts = Math.round(performance.now());

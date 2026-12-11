@@ -48,6 +48,8 @@ export default {
   'settings.speed': 'Avatar and sign video speed',
   'settings.speed.hint': 'The Slow button under the signs plays at 0.6 of this speed.',
   'settings.speed.reset': 'Reset to 1×',
+  'settings.fast': 'Fast mode',
+  'settings.fast.hint': 'For slower computers: lighter body tracking, a smaller camera picture, the face is skipped when tracking gets slow, and the avatar is drawn at normal resolution. Turn off for the most accurate sign capture.',
   'settings.language': 'Language',
   'settings.language.label': 'Language of screen text',
   'settings.language.hint': 'Luganda can be chosen once its translation is ready. Signs are always Ugandan Sign Language.',

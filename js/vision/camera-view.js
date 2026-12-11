@@ -6,6 +6,7 @@
 
 import { el, icon } from '../ui.js';
 import { Tracker } from './tracker.js';
+import { fastMode } from '../prefs.js';
 
 const STATUS = {
   off: { text: 'Camera off', cls: 'pill-neutral' },
@@ -86,6 +87,8 @@ export class CameraView {
     this.message.hidden = true;
     this.stage.classList.remove('is-off');
     this.setStatus('starting');
+    // Studio-mode cameras follow the Fast mode setting (read at each start).
+    this.tracker.fast = !!this.o.studio && fastMode();
     return this.tracker.start();
   }
 

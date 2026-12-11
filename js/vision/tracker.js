@@ -44,6 +44,12 @@ export const VISION = {
   darkBelow: 60,              // mean brightness 0..255 below this: "More light please"
   lightEveryMs: 500,
   slowGpuMs: 120,             // GPU frames slower than this (median of 8): switch to the processor
+  // Fast mode (Settings, on by default) for the Sign studio and "Avatar copies me":
+  fastWidth: 640,
+  fastHeight: 360,
+  faceOffBelowFps: 10,        // face tracking stops when tracking falls below this…
+  faceOnAboveFps: 18,         // …and comes back only above this (no flip-flopping)
+  faceCheckFrames: 15,        // frames to wait after a change before judging the speed again
 };
 
 // Pose landmark indices (MediaPipe BlazePose, the person's own left/right).
@@ -150,13 +156,14 @@ function download() {
   return downloaded;
 }
 
-async function makeModels(delegate, studio = false) {
+async function makeModels(delegate, studio = false, fullPose = true) {
   const { vision, fileset, hand } = await download();
   let { pose } = await download();
   let face = null;
   if (studio) {
-    const [full, faceBytes] = await Promise.all([fetchBytes(FILES.poseFull, () => {}), fetchBytes(FILES.face, () => {})]);
-    pose = full;
+    // Fast mode keeps the lite pose model (about 2-3× quicker than the full one).
+    const [full, faceBytes] = await Promise.all([fullPose ? fetchBytes(FILES.poseFull, () => {}) : null, fetchBytes(FILES.face, () => {})]);
+    if (full) pose = full;
     face = await vision.FaceLandmarker.createFromOptions(fileset, {
       baseOptions: { modelAssetBuffer: faceBytes, delegate },
       runningMode: 'VIDEO',
@@ -182,21 +189,26 @@ async function makeModels(delegate, studio = false) {
   return { hands, pose: poseLm, face, delegate, studio };
 }
 
-/* Sign studio models (full pose + face), loaded only when the studio or live mirror opens. */
-let studioLoading = null;
-let studioCpu = null;
-export function loadStudioVision(onProgress) {
+/*
+ * Sign studio models (pose + hands + face), loaded only when the studio or live mirror opens.
+ * fast: the lite pose model (Fast mode); otherwise the full, more accurate one.
+ */
+const studioLoading = {};   // 'fast' | 'full' -> Promise
+const studioCpu = {};
+export function loadStudioVision(onProgress, fast = true) {
+  const key = fast ? 'fast' : 'full';
   if (onProgress) { progressListeners.add(onProgress); onProgress(lastProgress); }
-  if (!studioLoading) {
-    studioLoading = makeModels('GPU', true).catch(() => studioCpuVision())
+  if (!studioLoading[key]) {
+    studioLoading[key] = makeModels('GPU', true, !fast).catch(() => studioCpuVision(fast))
       .then((m) => { lastProgress = 1; for (const fn of progressListeners) fn(1); return m; })
-      .catch((err) => { studioLoading = null; throw err; });
+      .catch((err) => { delete studioLoading[key]; throw err; });
   }
-  return studioLoading.finally(() => { if (onProgress) progressListeners.delete(onProgress); });
+  return studioLoading[key].finally(() => { if (onProgress) progressListeners.delete(onProgress); });
 }
-function studioCpuVision() {
-  if (!studioCpu) studioCpu = makeModels('CPU', true).catch((err) => { studioCpu = null; throw err; });
-  return studioCpu;
+function studioCpuVision(fast) {
+  const key = fast ? 'fast' : 'full';
+  if (!studioCpu[key]) studioCpu[key] = makeModels('CPU', true, !fast).catch((err) => { delete studioCpu[key]; throw err; });
+  return studioCpu[key];
 }
 
 /**
@@ -206,10 +218,10 @@ function studioCpuVision() {
  *            hands: { left, right } each [{x,y,z}×21] in metres or null }
  *   face:  { matrix: [16 numbers, column-major], blend: { name: score } } or null (studio only)
  */
-export function detect(models, source, ts) {
+export function detect(models, source, ts, { face: withFace = true } = {}) {
   const handRes = models.hands.detectForVideo(source, ts);
   const poseRes = models.pose.detectForVideo(source, ts);
-  const faceRes = models.face ? models.face.detectForVideo(source, ts) : null;
+  const faceRes = models.face && withFace ? models.face.detectForVideo(source, ts) : null;
   const pose = readPose(poseRes);
   const hands = readHands(handRes, pose);
   const wp = poseRes?.worldLandmarks?.[0];
@@ -270,8 +282,10 @@ export class Tracker {
    * @param {(frame) => void} [o.onFrame]
    * @param {(s: {state: string}) => void} [o.onState]
    */
-  constructor({ video, canvas = null, onFrame = () => {}, onState = () => {}, studio = false }) {
-    Object.assign(this, { video, canvas, onFrame, onState, studio });
+  constructor({ video, canvas = null, onFrame = () => {}, onState = () => {}, studio = false, fast = false }) {
+    Object.assign(this, { video, canvas, onFrame, onState, studio, fast });
+    this.faceOff = false;     // fast mode: face tracking paused because tracking got slow
+    this.faceCheckAt = 0;
     this.stream = null;
     this.models = null;
     this.running = false;
@@ -296,9 +310,14 @@ export class Tracker {
     // Ask for the camera and load the models at the same time.
     const camera = navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: { facingMode: 'user', width: { ideal: VISION.width }, height: { ideal: VISION.height } },
+      video: {
+        facingMode: 'user',
+        width: { ideal: this.fast ? VISION.fastWidth : VISION.width },
+        height: { ideal: this.fast ? VISION.fastHeight : VISION.height },
+      },
     }).then((s) => ({ stream: s }), (err) => ({ err }));
-    const models = (this.studio ? loadStudioVision : loadVision)((p) => { if (token === this.startToken) this.onState({ state: 'loading', progress: p }); })
+    const onLoad = (p) => { if (token === this.startToken) this.onState({ state: 'loading', progress: p }); };
+    const models = (this.studio ? loadStudioVision(onLoad, this.fast) : loadVision(onLoad))
       .then((m) => ({ m }), (err) => ({ err }));
 
     const cam = await camera;
@@ -368,10 +387,16 @@ export class Tracker {
     this.lastTs = ts;
 
     if (this.switching) return;
+    // Fast mode: drop the face when tracking falls behind, bring it back once there is room.
+    this.frameCount = (this.frameCount || 0) + 1;
+    if (this.fast && this.models.face && this.frameCount - this.faceCheckAt >= VISION.faceCheckFrames) {
+      if (!this.faceOff && this.fps < VISION.faceOffBelowFps) { this.faceOff = true; this.faceCheckAt = this.frameCount; }
+      else if (this.faceOff && this.fps > VISION.faceOnAboveFps) { this.faceOff = false; this.faceCheckAt = this.frameCount; }
+    }
     let res;
     const t0 = performance.now();
     try {
-      res = detect(this.models, this.video, ts);
+      res = detect(this.models, this.video, ts, { face: !this.faceOff });
     } catch (err) {
       this.stop();
       this.onState({ state: 'error', message: `Tracking stopped: ${err.message || err}` });
@@ -400,8 +425,8 @@ export class Tracker {
     const median = [...this.timings].sort((a, b) => a - b)[4];
     if (median <= VISION.slowGpuMs) return;
     this.switching = true;
-    (this.studio ? studioCpuVision() : cpuVision()).then((m) => {
-      if (this.studio) studioLoading = Promise.resolve(m); else loading = Promise.resolve(m); // later trackers on this page start on the processor too
+    (this.studio ? studioCpuVision(this.fast) : cpuVision()).then((m) => {
+      if (this.studio) studioLoading[this.fast ? 'fast' : 'full'] = Promise.resolve(m); else loading = Promise.resolve(m); // later trackers on this page start on the processor too
       this.models = m;
       this.switching = false;
       if (this.running) this.onState({ state: 'ready', delegate: 'CPU' });

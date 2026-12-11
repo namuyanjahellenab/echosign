@@ -34,6 +34,10 @@ export function initSettings() {
     }));
   }
 
+  /* ---- fast mode (camera tracking and avatar) ---- */
+  const fast = $('#set-fast');
+  fast.addEventListener('change', () => setPref('fastMode', fast.checked ? '1' : '0'));
+
   /* ---- high contrast ---- */
   const contrast = $('#set-contrast');
   contrast.addEventListener('change', () => setPref('contrast', contrast.checked ? 'high' : 'normal'));
@@ -139,6 +143,7 @@ export function initSettings() {
       for (const input of $$(`input[name="${name}"]`)) input.checked = input.value === value;
     }
     contrast.checked = getPref('contrast') === 'high';
+    fast.checked = getPref('fastMode') !== '0';
     speed.value = String(signSpeed());
     showSpeed(signSpeed());
     renderAccents();

@@ -18,6 +18,7 @@ const KEYS = {
   studioConsent: 'echosign.studioConsent',     // '1' once staff have read the Sign studio consent note
   recorderConsent: 'echosign.recorderConsent', // '1' once staff have read the volunteer consent note
   testingMode: 'echosign.testingMode',         // '1': recognition/avatar testing mode (staff only)
+  fastMode: 'echosign.fastMode',               // '1' | '0': lighter tracking and avatar for slow computers
 };
 
 // Swatch colours shown in Settings; the full palettes are in css/tokens.css.
@@ -36,6 +37,7 @@ const ALLOWED = {
   contrast: ['normal', 'high'],
   textSize: ['small', 'normal', 'large', 'xlarge'],
   motion: ['auto', 'reduce', 'full'],
+  fastMode: ['1', '0'],
 };
 
 export const DEFAULTS = {
@@ -46,6 +48,7 @@ export const DEFAULTS = {
   motion: 'auto',
   signSpeed: '1',
   lang: 'en',
+  fastMode: '1',
 };
 
 export const SIGN_SPEED = { min: 0.5, max: 1.5, step: 0.1 };
@@ -74,6 +77,10 @@ export function setPref(name, value) {
   }
   window.dispatchEvent(new CustomEvent('echosign:pref', { detail: { name, value } }));
 }
+
+/** Fast mode (on by default): lite body tracking, a 640×360 camera picture, the face skipped
+ * when tracking gets slow, and the avatar drawn at normal resolution. */
+export const fastMode = () => getPref('fastMode') !== '0';
 
 /** Sign playback speed as a number, clamped to the allowed range. */
 export function signSpeed() {

@@ -10,10 +10,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { el } from '../ui.js';
+import { fastMode } from '../prefs.js';
 import { BONES, REQUIRED_BONES, EXPRESSIONS, restQuaternions } from './rig.js';
 
 export const AVATAR_URL = './assets/avatar/echosign.vrm';
 export const MAX_DPR = 2;
+// Fast mode (Settings) draws the avatar at 1 pixel per CSS pixel: much less work on slow GPUs.
+const maxDpr = () => (fastMode() ? 1 : MAX_DPR);
 
 /* ---------------------------------------------------------------- WebGL check */
 
@@ -43,7 +46,7 @@ export function loadAvatar() {
     if (!support.ok) throw Object.assign(new Error(support.reason), { code: 'webgl' });
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'default' });
-    renderer.setPixelRatio(Math.min(MAX_DPR, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(Math.min(maxDpr(), window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.className = 'avatar-canvas';
@@ -227,7 +230,7 @@ export class AvatarStage {
     if (!shared || activeStage !== this) return;
     const r = this.holder.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return;
-    shared.renderer.setPixelRatio(Math.min(MAX_DPR, window.devicePixelRatio || 1));
+    shared.renderer.setPixelRatio(Math.min(maxDpr(), window.devicePixelRatio || 1));
     shared.renderer.setSize(r.width, r.height, false);
     shared.camera.aspect = r.width / r.height;
     placeCamera();
@@ -286,3 +289,6 @@ export class AvatarStage {
 
   stopLoop() { cancelAnimationFrame(this.raf); this.raf = 0; }
 }
+
+// Fast mode switched in Settings: redraw the visible avatar at the new resolution.
+window.addEventListener('echosign:pref', (e) => { if (e.detail.name === 'fastMode') activeStage?.resize(); });
