@@ -23,7 +23,7 @@ export function applyAppearance() {
 
   // Browser chrome (address bar on phones) follows the page surface.
   const surface = getComputedStyle(root).getPropertyValue('--surface').trim();
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surface || '#1F2627');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surface || '#F5F7FB');
 }
 
 /** True when animations should be cut: the setting says so, or it matches the device and the device asks. */

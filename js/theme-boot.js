@@ -11,10 +11,10 @@
       return fallback;
     }
   }
-  var theme = get('theme', ['dark', 'light', 'auto'], 'dark');
+  var theme = get('theme', ['dark', 'light', 'auto'], 'light');
   if (theme === 'auto') theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   root.dataset.theme = theme;
-  root.dataset.accent = get('accent', ['teal', 'blue', 'green', 'purple', 'amber', 'slate'], 'teal');
+  root.dataset.accent = get('accent', ['brand', 'teal', 'blue', 'green', 'purple', 'amber', 'slate'], 'brand');
   if (get('contrast', ['normal', 'high'], 'normal') === 'high') root.dataset.contrast = 'high';
   root.dataset.text = get('textSize', ['small', 'normal', 'large', 'xlarge'], 'normal');
   var motion = get('motion', ['auto', 'reduce', 'full'], 'auto');

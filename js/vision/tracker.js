@@ -561,11 +561,11 @@ export class Tracker {
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, w, h);
-    const teal = getComputedStyle(c).getPropertyValue('--primary').trim() || '#7FCDC3';
+    const ink = getComputedStyle(c).getPropertyValue('--secondary').trim() || '#F4771A';
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = teal;
-    ctx.fillStyle = teal;
+    ctx.strokeStyle = ink;
+    ctx.fillStyle = ink;
 
     const line = (a, b) => { ctx.beginPath(); ctx.moveTo(a.x * w, a.y * h); ctx.lineTo(b.x * w, b.y * h); ctx.stroke(); };
     if (pose) {

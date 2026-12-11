@@ -78,7 +78,7 @@ h1:focus, h2:focus { outline: none; }
 }
 .splash-progress {
   height: 4px; border-radius: var(--radius-full);
-  background: #E3ECEC; overflow: hidden;
+  background: #E6ECF5; overflow: hidden;
 }
 .splash-progress span {
   display: block; height: 100%;
@@ -112,7 +112,7 @@ h1:focus, h2:focus { outline: none; }
   padding: var(--space-sm) var(--page-margin);
   min-height: 64px;
   background: var(--surface);
-  border-bottom: var(--border-strong) solid var(--outline-variant);
+  border-bottom: 3px solid var(--secondary); /* logo orange stripe */
 }
 .brand {
   display: inline-flex; align-items: center; gap: var(--space-sm);
@@ -1127,7 +1127,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
   position: absolute; top: 0; left: 0; right: 0; aspect-ratio: 4 / 3; max-height: max(260px, calc(100vh - 260px));
   display: grid; place-items: center; pointer-events: none;
   font: 700 calc(120px * var(--ts, 1)) / 1 var(--font, sans-serif); color: var(--on-stage);
-  text-shadow: 0 2px 16px rgb(0 0 0 / 0.6);
+  text-shadow: 0 2px 16px var(--stage);
 }
 .rec-count[hidden] { display: none; }
 .rec-review { display: flex; flex-direction: column; gap: var(--space-md); }

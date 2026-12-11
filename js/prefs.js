@@ -7,7 +7,7 @@
 const KEYS = {
   welcomeSeen: 'echosign.welcomeSeen',
   pack: 'echosign.pack',
-  theme: 'echosign.theme',            // 'dark' | 'light' | 'auto'
+  theme: 'echosign.theme',            // 'light' (default) | 'dark' | 'auto'
   accent: 'echosign.accent',          // see ACCENTS
   contrast: 'echosign.contrast',      // 'normal' | 'high'
   textSize: 'echosign.textSize',      // 'small' | 'normal' | 'large' | 'xlarge'
@@ -23,6 +23,7 @@ const KEYS = {
 
 // Swatch colours shown in Settings; the full palettes are in css/tokens.css.
 export const ACCENTS = [
+  { id: 'brand', dark: '#A8C4F5', light: '#042B6E' }, // logo navy (default)
   { id: 'teal', dark: '#7CCBC5', light: '#00676A' },
   { id: 'blue', dark: '#8EC5FF', light: '#1B5FA6' },
   { id: 'green', dark: '#86D49A', light: '#256B37' },
@@ -41,8 +42,8 @@ const ALLOWED = {
 };
 
 export const DEFAULTS = {
-  theme: 'dark',
-  accent: 'teal',
+  theme: 'light',
+  accent: 'brand',
   contrast: 'normal',
   textSize: 'normal',
   motion: 'auto',

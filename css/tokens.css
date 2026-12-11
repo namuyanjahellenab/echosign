@@ -1,5 +1,6 @@
 /* EchoSign design tokens.
-   Source of truth: design/.../echosign_design_system.md (dark theme is the default). */
+   Colours come from the logo (assets/logo/echosign-logo.png): navy #042B6E, orange #F4771A,
+   white #FFFFFF. Light is the default theme; dark is a choice in Settings. */
 
 @font-face {
   font-family: "Lexend Deca";
@@ -31,40 +32,43 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Colour */
-  --primary: #7CCBC5;
-  --on-primary: #0A201F;
-  --primary-container: #1C3F3D;
-  --on-primary-container: #B9ECE7;
-  --surface: #1F2627;
-  --on-surface: #F2F5F5;
-  --surface-container: #273032;
-  --surface-container-high: #313C3E;
-  --on-surface-variant: #B8C4C4;
-  --outline: #4A585A;
-  --outline-variant: #354042;
-  --error: #E5484D;
-  --on-error: #1A0506;
-  --error-container: #4C171A;
-  --on-error-container: #FFDAD6;
-  --success: #30A46C;
-  --on-success: #052113;
-  --success-container: #143B28;
-  --on-success-container: #A8F0CA;
+  /* Colour: light theme with the logo accent (the default) */
+  --primary: #042B6E;               /* logo navy */
+  --on-primary: #FFFFFF;
+  --primary-container: #DCE5F5;
+  --on-primary-container: #042B6E;
+  --secondary: #F4771A;             /* logo orange: fills and stripes, never as text on white */
+  --on-secondary: #042B6E;
+  --surface: #F5F7FB;
+  --on-surface: #0B1A33;
+  --surface-container: #FFFFFF;
+  --surface-container-high: #E6ECF5;
+  --on-surface-variant: #3D4A60;
+  --outline: #75819A;
+  --outline-variant: #C9D1DE;
+  --error: #C42B30;
+  --on-error: #FFFFFF;
+  --error-container: #FDE2E1;
+  --on-error-container: #5A0B10;
+  --success: #18703F;
+  --on-success: #FFFFFF;
+  --success-container: #D2F1E0;
+  --on-success-container: #0A3A22;
   /* Logo only */
-  --logo-navy: #0B2F6B;
-  --logo-yellow: #F4B400;
+  --logo-navy: #042B6E;
+  --logo-orange: #F4771A;
+  --logo-yellow: #F7B81F;
   --logo-card: #FFFFFF;
 
   /* Surfaces with a fixed role */
-  --stage: #121819;               /* sign player and camera background */
-  --on-stage: #F2F5F5;
+  --stage: #E6ECF5;               /* sign player and camera background */
+  --on-stage: #0B1A33;
   --paper: #FFFFFF;               /* patient typing box and number display: always black on white */
-  --on-paper: #0A201F;
-  --paper-placeholder: #5A6A6B;
-  --scrim: rgba(10, 14, 15, 0.72); /* behind dialogs */
+  --on-paper: #0B1A33;
+  --paper-placeholder: #5A6577;
+  --scrim: rgba(11, 26, 51, 0.5); /* behind dialogs */
   --focus: var(--primary);
   --border-strong: 1px;           /* 2px in high contrast */
 
@@ -124,7 +128,7 @@
 
 /* ---------------------------------------------------------------- Settings
    js/theme-boot.js and js/appearance.js set these attributes on <html>:
-     data-theme="dark|light"  data-accent="teal|blue|green|purple|amber|slate"
+     data-theme="light|dark"  data-accent="brand|teal|blue|green|purple|amber|slate"
      data-contrast="high"  data-text="small|normal|large|xlarge"  data-motion="reduce|full"
    Every accent was checked for at least 4.5:1 contrast on every surface, in dark, light and
    both high-contrast modes. Red stays reserved for HELP and urgent; no accent is red. */
@@ -134,49 +138,37 @@
 :root[data-text="large"]  { --ts: 1.15; }
 :root[data-text="xlarge"] { --ts: 1.3; }
 
-/* Light theme */
-:root[data-theme="light"] {
-  color-scheme: light;
-  --primary: #00676A;
-  --on-primary: #FFFFFF;
-  --primary-container: #C4ECE8;
-  --on-primary-container: #00201F;
-  --surface: #F4F7F7;
-  --on-surface: #121A1B;
-  --surface-container: #FFFFFF;
-  --surface-container-high: #E6ECEC;
-  --on-surface-variant: #3F4E50;
-  --outline: #76878A;
-  --outline-variant: #C6D1D2;
-  --error: #C42B30;
-  --on-error: #FFFFFF;
-  --error-container: #FDE2E1;
-  --on-error-container: #5A0B10;
-  --success: #1B7A4A;
-  --on-success: #FFFFFF;
-  --success-container: #D2F1E0;
-  --on-success-container: #0A3A22;
-  --stage: #E3EAEA;
-  --on-stage: #121A1B;
-  --scrim: rgba(18, 26, 27, 0.5);
+/* Dark theme (a choice in Settings): navy surfaces from the logo */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #A8C4F5;
+  --on-primary: #042B6E;
+  --primary-container: #042B6E;
+  --on-primary-container: #DCE5F5;
+  --secondary: #F4771A;
+  --on-secondary: #042B6E;
+  --surface: #0B1628;
+  --on-surface: #F2F5FA;
+  --surface-container: #13213A;
+  --surface-container-high: #1C2D4A;
+  --on-surface-variant: #B9C4D6;
+  --outline: #4B5A73;
+  --outline-variant: #2C3A52;
+  --error: #FF6B6E;
+  --on-error: #1A0506;
+  --error-container: #4C171A;
+  --on-error-container: #FFDAD6;
+  --success: #3DBE7E;
+  --on-success: #052113;
+  --success-container: #143B28;
+  --on-success-container: #A8F0CA;
+  --stage: #060E1C;
+  --on-stage: #F2F5FA;
+  --scrim: rgba(3, 8, 18, 0.75);
 }
 
-/* High contrast: pure black or white surfaces, strong outlines, thicker borders */
+/* High contrast: pure white or black surfaces, strong outlines, thicker borders */
 :root[data-contrast="high"] {
-  --surface: #000000;
-  --surface-container: #0E1213;
-  --surface-container-high: #1B2223;
-  --on-surface: #FFFFFF;
-  --on-surface-variant: #E8EEEE;
-  --outline: #FFFFFF;
-  --outline-variant: #9AA6A7;
-  --stage: #000000;
-  --on-stage: #FFFFFF;
-  --scrim: rgba(0, 0, 0, 0.85);
-  --focus: #FFFFFF;
-  --border-strong: 2px;
-}
-:root[data-theme="light"][data-contrast="high"] {
   --surface: #FFFFFF;
   --surface-container: #FFFFFF;
   --surface-container-high: #EEF1F1;
@@ -188,21 +180,37 @@
   --on-stage: #000000;
   --scrim: rgba(0, 0, 0, 0.6);
   --focus: #000000;
+  --border-strong: 2px;
+}
+:root[data-theme="dark"][data-contrast="high"] {
+  --surface: #000000;
+  --surface-container: #0E1213;
+  --surface-container-high: #1B2223;
+  --on-surface: #FFFFFF;
+  --on-surface-variant: #E8EEEE;
+  --outline: #FFFFFF;
+  --outline-variant: #9AA6A7;
+  --stage: #000000;
+  --on-stage: #FFFFFF;
+  --scrim: rgba(0, 0, 0, 0.85);
+  --focus: #FFFFFF;
 }
 
-/* Accent colours, dark theme (teal is the default above) */
-:root[data-accent="blue"]   { --primary: #8EC5FF; --on-primary: #001D36; --primary-container: #16395C; --on-primary-container: #D1E4FF; }
-:root[data-accent="green"]  { --primary: #86D49A; --on-primary: #00210E; --primary-container: #1F4A2B; --on-primary-container: #B9F0C6; }
-:root[data-accent="purple"] { --primary: #C7B8FF; --on-primary: #1F1150; --primary-container: #3A2F6B; --on-primary-container: #E5DEFF; }
-:root[data-accent="amber"]  { --primary: #F0C060; --on-primary: #271900; --primary-container: #4A3A12; --on-primary-container: #FFE2A6; }
-:root[data-accent="slate"]  { --primary: #B6C4D6; --on-primary: #132030; --primary-container: #303D4D; --on-primary-container: #D7E3F2; }
+/* Accent colours, light theme ("brand", the logo navy, is the default above) */
+:root[data-accent="teal"]   { --primary: #00676A; --on-primary: #FFFFFF; --primary-container: #C4ECE8; --on-primary-container: #00201F; }
+:root[data-accent="blue"]   { --primary: #1B5FA6; --on-primary: #FFFFFF; --primary-container: #D4E5FA; --on-primary-container: #001C38; }
+:root[data-accent="green"]  { --primary: #256B37; --on-primary: #FFFFFF; --primary-container: #CBEDD2; --on-primary-container: #00210C; }
+:root[data-accent="purple"] { --primary: #5D4AB8; --on-primary: #FFFFFF; --primary-container: #E4DDFF; --on-primary-container: #1A0E4D; }
+:root[data-accent="amber"]  { --primary: #7A5100; --on-primary: #FFFFFF; --primary-container: #FFE0A3; --on-primary-container: #281800; }
+:root[data-accent="slate"]  { --primary: #44566E; --on-primary: #FFFFFF; --primary-container: #D7E2F0; --on-primary-container: #0F1B2A; }
 
-/* Accent colours, light theme (teal is in the light theme block) */
-:root[data-theme="light"][data-accent="blue"]   { --primary: #1B5FA6; --on-primary: #FFFFFF; --primary-container: #D4E5FA; --on-primary-container: #001C38; }
-:root[data-theme="light"][data-accent="green"]  { --primary: #256B37; --on-primary: #FFFFFF; --primary-container: #CBEDD2; --on-primary-container: #00210C; }
-:root[data-theme="light"][data-accent="purple"] { --primary: #5D4AB8; --on-primary: #FFFFFF; --primary-container: #E4DDFF; --on-primary-container: #1A0E4D; }
-:root[data-theme="light"][data-accent="amber"]  { --primary: #7A5100; --on-primary: #FFFFFF; --primary-container: #FFE0A3; --on-primary-container: #281800; }
-:root[data-theme="light"][data-accent="slate"]  { --primary: #44566E; --on-primary: #FFFFFF; --primary-container: #D7E2F0; --on-primary-container: #0F1B2A; }
+/* Accent colours, dark theme */
+:root[data-theme="dark"][data-accent="teal"]   { --primary: #7CCBC5; --on-primary: #0A201F; --primary-container: #1C3F3D; --on-primary-container: #B9ECE7; }
+:root[data-theme="dark"][data-accent="blue"]   { --primary: #8EC5FF; --on-primary: #001D36; --primary-container: #16395C; --on-primary-container: #D1E4FF; }
+:root[data-theme="dark"][data-accent="green"]  { --primary: #86D49A; --on-primary: #00210E; --primary-container: #1F4A2B; --on-primary-container: #B9F0C6; }
+:root[data-theme="dark"][data-accent="purple"] { --primary: #C7B8FF; --on-primary: #1F1150; --primary-container: #3A2F6B; --on-primary-container: #E5DEFF; }
+:root[data-theme="dark"][data-accent="amber"]  { --primary: #F0C060; --on-primary: #271900; --primary-container: #4A3A12; --on-primary-container: #FFE2A6; }
+:root[data-theme="dark"][data-accent="slate"]  { --primary: #B6C4D6; --on-primary: #132030; --primary-container: #303D4D; --on-primary-container: #D7E3F2; }
 
 /* Reduce motion: Settings choice wins; "Match device" (no attribute) follows the system. */
 :root[data-motion="reduce"] {

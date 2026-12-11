@@ -466,7 +466,7 @@ export function initStudio() {
     if (!img) return;
     // mirrored, like looking in a mirror
     const P = ([x, y]) => [(1 - x) * w, y * h];
-    ctx.strokeStyle = '#7FCDC3'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#F4771A'; ctx.lineWidth = 4; ctx.lineCap = 'round';
     const line = (a, b) => { if (!a || !b) return; const [x1, y1] = P(a), [x2, y2] = P(b); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
     const p = img.pose;
     if (p) for (const [a, b] of [['leftShoulder', 'rightShoulder'], ['leftShoulder', 'leftElbow'], ['leftElbow', 'leftWrist'], ['rightShoulder', 'rightElbow'], ['rightElbow', 'rightWrist']]) line(p[a], p[b]);
@@ -631,7 +631,7 @@ export function initStudio() {
         const c = el('canvas', { className: 'studio-lane', width: 300, height: 36, role: 'img', 'aria-label': `${n} over time` });
         const w = take.motion.expressions[n];
         const ctx = c.getContext('2d');
-        ctx.strokeStyle = '#7FCDC3'; ctx.lineWidth = 2; ctx.beginPath();
+        ctx.strokeStyle = '#F4771A'; ctx.lineWidth = 2; ctx.beginPath();
         w.forEach((v, i) => { const x = (i / Math.max(1, w.length - 1)) * 300, y = 34 - v * 32; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
         ctx.stroke();
         return el('div', { className: 'studio-lane-row' }, [

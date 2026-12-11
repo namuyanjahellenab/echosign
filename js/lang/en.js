@@ -26,6 +26,7 @@ export default {
   'settings.theme.auto': 'Match device',
   'settings.accent': 'Accent colour',
   'settings.accent.hint': 'Every colour keeps text easy to read. Red is only used for HELP and urgent alerts.',
+  'settings.accent.brand': 'EchoSign',
   'settings.accent.teal': 'Teal',
   'settings.accent.blue': 'Blue',
   'settings.accent.green': 'Green',
