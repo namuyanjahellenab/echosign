@@ -1251,3 +1251,10 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 .clips { grid-template-columns: minmax(0, 1fr) !important; max-width: 960px; }
 .gloss-line { margin: 0 0 var(--space-sm); letter-spacing: 0.03em; }
 .gloss-line[hidden] { display: none; }
+
+/* "Sign your answer" when no trained signs can answer yet */
+.sign-empty { display: flex; gap: var(--space-md); align-items: flex-start; }
+.sign-empty[hidden] { display: none; }
+.sign-empty p { margin: 0; }
+.segmented-wide .seg { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); text-align: center; }
+.segmented-wide .seg .icon { flex: none; }

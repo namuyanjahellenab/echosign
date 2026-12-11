@@ -81,7 +81,7 @@ export class AnswerPanel {
     this.yesNo = el('div', { className: 'yesno', hidden: true }, this.yesNoButtons('yesno-btn'));
 
     // Sign | Picture board | Type
-    this.segSign = el('button', { type: 'button', className: 'seg', 'aria-pressed': 'false', textContent: 'Sign', hidden: true });
+    this.segSign = el('button', { type: 'button', className: 'seg', 'aria-pressed': 'false' }, [icon('hand'), el('span', { textContent: 'Sign your answer' })]);
     this.segPicture = el('button', { type: 'button', className: 'seg', 'aria-pressed': 'true', textContent: 'Picture board' });
     this.segType = el('button', { type: 'button', className: 'seg', 'aria-pressed': 'false', textContent: 'Type' });
     this.segSign.addEventListener('click', () => this.setMode('sign'));
@@ -89,7 +89,8 @@ export class AnswerPanel {
     this.segType.addEventListener('click', () => this.setMode('type'));
     const seg = el('div', { className: 'segmented segmented-wide', role: 'group', 'aria-label': 'How to answer' }, [this.segSign, this.segPicture, this.segType]);
     this.seg = seg;
-    this.modes = ['picture', 'type'];
+    this.modes = ['sign', 'picture', 'type'];
+    this.signReady = false; // trained signs exist for this question: the camera can be used
     this.maxSelect = Infinity;
     this.recog = null; // sign recognition state (js/ml/readiness.js), set by the host
 
@@ -99,13 +100,21 @@ export class AnswerPanel {
       onFallback: (why) => this.signFallback(why),
       onSigning: (on) => h.onSigning?.(on),
     });
+    // Shown instead of the camera when no trained signs can answer this question.
+    this.signEmptyText = el('p', { className: 't-title-md' });
+    this.signEmpty = el('div', { className: 'notice sign-empty', role: 'status', hidden: true }, [
+      icon('hand'), el('div', {}, [
+        this.signEmptyText,
+        el('p', { className: 't-body-md', textContent: 'Please answer with the buttons, the picture board or typing.' }),
+      ]),
+    ]);
     this.pictureView = el('div', { className: 'picture-view' });
     this.typeView = this.buildTypeView();
     this.typeView.hidden = true;
 
     this.sent = el('p', { className: 'sent-note', 'aria-live': 'polite', hidden: true });
 
-    root.replaceChildren(head, this.yesNo, seg, this.signView, this.pictureView, this.typeView, this.sent);
+    root.replaceChildren(head, this.yesNo, seg, this.signView, this.signEmpty, this.pictureView, this.typeView, this.sent);
     this.setQuestion(null);
   }
 
@@ -131,6 +140,7 @@ export class AnswerPanel {
   /** 2 misses, or the camera cannot be used: answer another way for this question. */
   signFallback(why) {
     this.modes = this.modes.filter((m) => m !== 'sign');
+    this.signReady = false;
     this.signer.stop();
     this.signNote = why === 'misses'
       ? (this.question?.type === 'yesno' ? 'Please use the YES / NO buttons.' : 'Please use the picture board.')
@@ -140,6 +150,13 @@ export class AnswerPanel {
       this.sent.hidden = false;
       this.sent.replaceChildren(icon('hand'), el('span', { textContent: this.signNote }));
     }
+  }
+
+  /** Possible answers to recognise: the question's, or for a free answer YES / NO and the board. */
+  expectedForSign() {
+    if (this.question) return expectedAnswers(this.question, this.pack);
+    return expectedAnswers({ type: 'picture', input: 'picture' }, this.pack)
+      .concat(expectedAnswers({ type: 'yesno' }, this.pack));
   }
 
   pauseSign() { this.signer.pause(); }
@@ -177,16 +194,17 @@ export class AnswerPanel {
    */
   setQuestion(entry, opts = {}) {
     this.question = entry && entry.type !== 'phrase' ? entry : null;
-    this.modes = opts.modes || ['picture', 'type'];
-
-    // Sign comes first when recognition is on and at least 2 of this question's answers are
-    // signs the model is ready for. Otherwise it is not offered at all.
-    const enabled = this.recog?.on ? expectedAnswers(this.question, this.pack).filter((e) => this.recog.ready.has(e.gloss)) : [];
+    // "Sign your answer" is always offered. It opens the camera when recognition is on and at
+    // least 2 of this question's possible answers are trained, ready signs (then it comes
+    // first); otherwise it says that no signs are trained yet.
+    this.modes = ['sign', ...(opts.modes || ['picture', 'type'])];
+    const enabled = this.recog?.on ? this.expectedForSign().filter((e) => this.recog.ready.has(e.gloss)) : [];
     const signOk = enabled.length >= 2;
-    if (signOk) {
-      this.modes = ['sign', ...this.modes];
-      this.signer.setExpected(enabled, { testing: this.recog.testing });
-    }
+    this.signReady = signOk;
+    if (signOk) this.signer.setExpected(enabled, { testing: this.recog.testing });
+    this.signEmptyText.textContent = this.recog?.on
+      ? 'No signs trained for this question yet, ask staff to train signs.'
+      : 'No signs trained yet, ask staff to train signs.';
     this.maxSelect = opts.maxSelect || Infinity;
     this.qText.textContent = this.question ? this.question.text : 'Tap a picture or type to tell staff something.';
     this.typeQ.textContent = this.question ? this.question.text : 'Type what you want to say';
@@ -194,7 +212,7 @@ export class AnswerPanel {
     const yesno = this.question?.type === 'yesno';
     this.yesNo.hidden = !yesno;
     this.typeQuick.hidden = yesno; // the big row above already offers them
-    this.seg.hidden = this.modes.length < 2;
+    this.seg.hidden = !this.modes.length; // "Sign your answer" shows even on YES/NO-only questions
     if (this.selected.length > this.maxSelect) { this.selected.length = this.maxSelect; this.renderSelection(); }
     if (this.doneLabel) this.doneLabel.textContent = Number.isFinite(this.maxSelect) ? `Done — send to staff (up to ${this.maxSelect})` : 'Done — send to staff';
 
@@ -203,22 +221,26 @@ export class AnswerPanel {
     else if (this.question?.answerWith) mode = this.question.answerWith;
     else if (this.question) mode = ['open', 'number'].includes(this.question.type) ? 'type' : 'picture';
     if (!this.modes.includes(mode)) mode = this.modes[0] || null;
+    // Never open "Sign your answer" by itself when it cannot recognise anything yet.
+    if (mode === 'sign' && !signOk) mode = this.modes.find((m) => m !== 'sign') || null;
     this.setMode(mode);
   }
 
   setMode(mode) {
     this.mode = mode;
-    this.seg.hidden = this.modes.length < 2;
+    this.seg.hidden = !this.modes.length; // "Sign your answer" shows even on YES/NO-only questions
     for (const [m, b] of [['sign', this.segSign], ['picture', this.segPicture], ['type', this.segType]]) {
       b.hidden = !this.modes.includes(m);
       b.setAttribute('aria-pressed', String(mode === m));
     }
     this.seg.dataset.count = String(this.modes.length);
-    this.signView.hidden = mode !== 'sign';
+    const signing = mode === 'sign' && this.signReady;
+    this.signView.hidden = !signing;
+    this.signEmpty.hidden = !(mode === 'sign' && !this.signReady);
     this.pictureView.hidden = mode !== 'picture';
     this.typeView.hidden = mode !== 'type';
-    // The camera runs only while answering by Sign.
-    if (mode === 'sign') this.signer.show(); else this.signer.stop();
+    // The camera runs only while answering by Sign, and only when trained signs can answer.
+    if (signing) this.signer.show(); else this.signer.stop();
   }
 
   reset() {

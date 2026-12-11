@@ -179,8 +179,11 @@ Home → **Staff tools** (4-digit PIN) has three tools:
 signers and 80%+ held-out accuracy. Recognition is on only when NOTHING is trained and 2+
 answer signs are ready. **Testing mode** allows 1 signer; such answers are labelled "testing".
 
-**For patients**, *Sign* then becomes the first way to answer a question whose answers are
-ready signs. The camera runs only while answering by Sign (it stops when the person picks
+**For patients**, every answer area has a **Sign your answer** button next to YES / NO, Picture
+board and Type (clinic visit, hotel stay and Talk). Until signs are trained it says *"No signs
+trained yet, ask staff to train signs"* and never opens the camera. Once they are ready it becomes
+the first way to answer a question whose answers are ready signs, and sends the English word to
+staff. The camera runs only while answering by Sign (it stops when the person picks
 another way to answer or leaves), tracking pauses while the avatar signs, the guess is limited to
 the question's possible answers, and staff see "Patient is signing…" and "via sign, 86%".
 Patient signing is never stored.

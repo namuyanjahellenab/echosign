@@ -27,7 +27,7 @@
   <div id="out"></div>
   <script type="module">
     import { run } from './js/tests/runner.js';
-    const suites = ['./js/tests/vision.test.js', './js/tests/readiness.test.js', './js/tests/recognise.test.js', './js/tests/model.test.js', './js/tests/avatar-motion.test.js', './js/tests/avatar-solver.test.js', './js/tests/avatar-studio.test.js'];
+    const suites = ['./js/tests/vision.test.js', './js/tests/readiness.test.js', './js/tests/recognise.test.js', './js/tests/model.test.js', './js/tests/avatar-motion.test.js', './js/tests/avatar-solver.test.js', './js/tests/avatar-studio.test.js', './js/tests/sign-button.test.js'];
     for (const s of suites) await import(s);
     await run(document.getElementById('out'));
   </script>
