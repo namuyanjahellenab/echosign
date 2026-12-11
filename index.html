@@ -20,7 +20,9 @@
   </script>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
-  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="EchoSign">
   <link rel="preload" href="./assets/fonts/lexend-deca-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -407,6 +409,19 @@
             </button>
           </section>
 
+          <!-- Install app (js/install.js) -->
+          <section class="card settings-row" aria-labelledby="set-install-title">
+            <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#install"></use></svg>
+            <div class="settings-row-text">
+              <h2 id="set-install-title" class="t-title-lg">Install app</h2>
+              <p id="set-install-text" class="t-body-md muted" role="status"></p>
+            </div>
+            <button id="set-install-btn" class="btn btn-primary" type="button" hidden>
+              <svg class="icon" aria-hidden="true"><use href="./assets/icons/icons.svg#install"></use></svg>
+              <span>Install app</span>
+            </button>
+          </section>
+
           <!-- Camera check -->
           <section class="card settings-row">
             <div class="settings-row-text">
@@ -515,15 +530,15 @@
               </a>
             </div>
 
-            <!-- Shown only when the browser offers to install the app -->
+            <!-- Shown when the browser offers to install the app, or on iPhone/iPad (js/install.js) -->
             <div id="install-hint" class="card install-hint" hidden>
               <svg class="icon icon-lg" aria-hidden="true"><use href="./assets/icons/icons.svg#install"></use></svg>
               <div class="install-text">
                 <p class="t-title-md">Install EchoSign</p>
-                <p class="t-body-md muted">Open it from your home screen or desktop, and use it without internet.</p>
+                <p id="install-text" class="t-body-md muted">Open it from your home screen or desktop, and use it without internet.</p>
               </div>
               <div class="install-actions">
-                <button id="install-btn" class="btn btn-primary" type="button">Install</button>
+                <button id="install-btn" class="btn btn-primary" type="button">Install app</button>
                 <button id="install-dismiss" class="btn btn-ghost" type="button">Not now</button>
               </div>
             </div>

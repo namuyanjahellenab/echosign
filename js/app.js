@@ -16,6 +16,7 @@ import { initAvatarTest } from './screens/avatar-test.js';
 import { initMirror } from './screens/mirror.js';
 import { preloadVision } from './vision/tracker.js';
 import { initStudio } from './screens/studio.js';
+import { initInstall } from './install.js';
 import { applyAppearance } from './appearance.js';
 import { loadLang } from './lang/index.js';
 import { $, el, icon, ICONS, timeFmt, reducedMotion } from './ui.js';
@@ -233,31 +234,10 @@ async function registerServiceWorker() {
   }
 }
 
-/* ---------------------------------------------------------------- Install hint */
+/* ---------------------------------------------------------------- Install app */
 
-// Shown on Home only when the browser offers to install. "Not now" hides it for this page
-// load only: nothing is saved beyond the allowed preferences (js/prefs.js).
-let installPrompt = null;
-
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  installPrompt = e;
-  $('#install-hint').hidden = false;
-});
-window.addEventListener('appinstalled', () => {
-  installPrompt = null;
-  $('#install-hint').hidden = true;
-});
-$('#install-btn').addEventListener('click', async () => {
-  if (!installPrompt) return;
-  const prompt = installPrompt;
-  installPrompt = null;
-  $('#install-hint').hidden = true;
-  await prompt.prompt();
-});
-$('#install-dismiss').addEventListener('click', () => {
-  $('#install-hint').hidden = true;
-});
+// Home hint and Settings row: the browser's install prompt, or the iPhone instructions.
+initInstall();
 
 /* ---------------------------------------------------------------- Shift+R on Home: wipe now */
 
