@@ -5,6 +5,8 @@
 //   unsure     → "Not sure — is it one of these?"  [top 3] [None of these]
 //   otherwise  → "Didn't catch that. Please sign again."
 //   2 misses   → switch to the picture board or the YES / NO buttons
+//   no trained signs → the camera preview still opens, with "No signs trained yet, ask staff
+//                      to train signs" over it and a Close button; nothing is recognised
 //
 // The camera runs only while this mode is shown, detection pauses while sign clips play, and
 // the camera is released when the person leaves. Frames and guesses live in memory only and
@@ -21,6 +23,7 @@ export class SignAnswer {
    * @param {(e: {gloss, label, value, item?}, confidence: number) => void} h.onAnswer
    * @param {(reason: string) => void} h.onFallback   after RECOGNISE.maxFails misses, or the camera cannot be used
    * @param {(signing: boolean) => void} [h.onSigning]
+   * @param {() => void} [h.onClose]   the Close button on the "no signs trained" message
    */
   constructor(root, h) {
     this.h = h;
@@ -30,6 +33,7 @@ export class SignAnswer {
     this.wanted = false;     // the person chose to answer by signing in this visit
     this.paused = false;     // a sign clip is playing
     this.testing = false;
+    this.noSigns = '';       // set: preview only, with this message over it (nothing is recognised)
 
     this.camRoot = el('div', { className: 'sign-cam' });
     this.status = el('p', { className: 'sign-status', role: 'status', 'aria-live': 'polite' });
@@ -47,7 +51,7 @@ export class SignAnswer {
       label: 'Camera for your signed answer',
       fallbacks: [{ label: 'Use the picture board instead', onClick: () => h.onFallback('camera') }],
       onState: (state) => {
-        if (state === 'ready') { this.state = 'watching'; this.watch(); }
+        if (state === 'ready') { if (this.noSigns) this.state = 'preview'; else this.watch(); }
         if (['denied', 'no-camera', 'busy', 'unsupported', 'error'].includes(state)) this.state = 'off';
       },
       onFrame: (f) => { if (this.state === 'watching') this.seg.push(f); },
@@ -58,9 +62,35 @@ export class SignAnswer {
       onCancel: () => { this.h.onSigning?.(false); this.say('Sign your answer.'); },
     });
     this.camRoot.hidden = true;
+
+    // Over the preview when no trained signs can answer: the person still sees the camera.
+    this.noSignsText = el('p', { className: 't-title-md' });
+    this.closeBtn = el('button', { type: 'button', className: 'btn btn-primary' }, [icon('close'), el('span', { textContent: 'Close' })]);
+    this.closeBtn.addEventListener('click', () => { this.wanted = false; this.stop(); h.onClose?.(); });
+    this.overlay = el('div', { className: 'sign-overlay', role: 'status', hidden: true }, [this.noSignsText, this.closeBtn]);
+    this.view.stage.append(this.overlay);
   }
 
   say(text) { this.status.textContent = text; }
+
+  /**
+   * '' when trained signs can answer this question; otherwise the message to show over the
+   * camera preview. Recognition stays off while it is set.
+   */
+  setNoSigns(message) {
+    this.noSigns = message || '';
+    this.noSignsText.textContent = this.noSigns;
+    this.overlay.hidden = !this.noSigns;
+    if (this.noSigns) {
+      this.seg.reset();
+      this.result.hidden = true;
+      if (this.view.running) this.state = 'preview';
+      this.say('');
+      this.h.onSigning?.(false);
+    } else if (this.view.running && this.state === 'preview') {
+      this.watch();
+    }
+  }
 
   /** A new question: its allowed answers [{gloss, label, value, item?}] (only the enabled ones). */
   setExpected(expected, { testing = false } = {}) {
@@ -108,11 +138,12 @@ export class SignAnswer {
   async startCamera() {
     this.intro.hidden = true;
     this.camRoot.hidden = false;
-    this.say('Starting the camera…');
+    this.say(this.noSigns ? '' : 'Starting the camera…');
     await this.view.start();
   }
 
   watch() {
+    if (this.noSigns) { this.state = 'preview'; return; } // preview only: nothing to recognise
     if (this.paused) { this.view.pause(); return; }
     this.state = 'watching';
     this.view.resume();

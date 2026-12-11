@@ -84,7 +84,8 @@ export class AnswerPanel {
     this.segSign = el('button', { type: 'button', className: 'seg', 'aria-pressed': 'false' }, [icon('hand'), el('span', { textContent: 'Sign your answer' })]);
     this.segPicture = el('button', { type: 'button', className: 'seg', 'aria-pressed': 'true', textContent: 'Picture board' });
     this.segType = el('button', { type: 'button', className: 'seg', 'aria-pressed': 'false', textContent: 'Type' });
-    this.segSign.addEventListener('click', () => this.setMode('sign'));
+    // Tapping "Sign your answer" opens the camera at once, even before any sign is trained.
+    this.segSign.addEventListener('click', () => { this.signer.wanted = true; this.setMode('sign'); });
     this.segPicture.addEventListener('click', () => this.setMode('picture'));
     this.segType.addEventListener('click', () => this.setMode('type'));
     const seg = el('div', { className: 'segmented segmented-wide', role: 'group', 'aria-label': 'How to answer' }, [this.segSign, this.segPicture, this.segType]);
@@ -99,22 +100,17 @@ export class AnswerPanel {
       onAnswer: (e, p) => this.sendSigned(e, p),
       onFallback: (why) => this.signFallback(why),
       onSigning: (on) => h.onSigning?.(on),
+      onClose: () => this.setMode(this.modes.find((m) => m !== 'sign') || null),
     });
-    // Shown instead of the camera when no trained signs can answer this question.
-    this.signEmptyText = el('p', { className: 't-title-md' });
-    this.signEmpty = el('div', { className: 'notice sign-empty', role: 'status', hidden: true }, [
-      icon('hand'), el('div', {}, [
-        this.signEmptyText,
-        el('p', { className: 't-body-md', textContent: 'Please answer with the buttons, the picture board or typing.' }),
-      ]),
-    ]);
+    // The message over the camera preview when no trained signs can answer this question.
+    this.signEmptyText = '';
     this.pictureView = el('div', { className: 'picture-view' });
     this.typeView = this.buildTypeView();
     this.typeView.hidden = true;
 
     this.sent = el('p', { className: 'sent-note', 'aria-live': 'polite', hidden: true });
 
-    root.replaceChildren(head, this.yesNo, seg, this.signView, this.signEmpty, this.pictureView, this.typeView, this.sent);
+    root.replaceChildren(head, this.yesNo, seg, this.signView, this.pictureView, this.typeView, this.sent);
     this.setQuestion(null);
   }
 
@@ -194,15 +190,16 @@ export class AnswerPanel {
    */
   setQuestion(entry, opts = {}) {
     this.question = entry && entry.type !== 'phrase' ? entry : null;
-    // "Sign your answer" is always offered. It opens the camera when recognition is on and at
-    // least 2 of this question's possible answers are trained, ready signs (then it comes
-    // first); otherwise it says that no signs are trained yet.
+    // "Sign your answer" is always offered and always opens the camera when tapped. Signs are
+    // recognised when recognition is on and at least 2 of this question's possible answers are
+    // trained, ready signs (then it comes first); otherwise the preview says no signs are
+    // trained yet.
     this.modes = ['sign', ...(opts.modes || ['picture', 'type'])];
     const enabled = this.recog?.on ? this.expectedForSign().filter((e) => this.recog.ready.has(e.gloss)) : [];
     const signOk = enabled.length >= 2;
     this.signReady = signOk;
     if (signOk) this.signer.setExpected(enabled, { testing: this.recog.testing });
-    this.signEmptyText.textContent = this.recog?.on
+    this.signEmptyText = this.recog?.on
       ? 'No signs trained for this question yet, ask staff to train signs.'
       : 'No signs trained yet, ask staff to train signs.';
     this.maxSelect = opts.maxSelect || Infinity;
@@ -234,13 +231,13 @@ export class AnswerPanel {
       b.setAttribute('aria-pressed', String(mode === m));
     }
     this.seg.dataset.count = String(this.modes.length);
-    const signing = mode === 'sign' && this.signReady;
+    const signing = mode === 'sign';
     this.signView.hidden = !signing;
-    this.signEmpty.hidden = !(mode === 'sign' && !this.signReady);
     this.pictureView.hidden = mode !== 'picture';
     this.typeView.hidden = mode !== 'type';
-    // The camera runs only while answering by Sign, and only when trained signs can answer.
-    if (signing) this.signer.show(); else this.signer.stop();
+    // The camera runs only while answering by Sign. Without trained signs it is a preview with
+    // the "no signs trained" message over it.
+    if (signing) { this.signer.setNoSigns(this.signReady ? '' : this.signEmptyText); this.signer.show(); } else this.signer.stop();
   }
 
   reset() {

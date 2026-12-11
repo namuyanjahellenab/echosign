@@ -1290,8 +1290,16 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 .gloss-line[hidden] { display: none; }
 
 /* "Sign your answer" when no trained signs can answer yet */
-.sign-empty { display: flex; gap: var(--space-md); align-items: flex-start; }
-.sign-empty[hidden] { display: none; }
-.sign-empty p { margin: 0; }
+/* "No signs trained yet" over the live camera preview (js/sign-answer.js) */
+.sign-overlay {
+  position: absolute; left: var(--space-md); right: var(--space-md); bottom: var(--space-md); z-index: 2;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--surface-container); color: var(--on-surface);
+  border: var(--border-strong) solid var(--outline-variant); border-radius: var(--radius-md);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+}
+.sign-overlay[hidden] { display: none; }
+.sign-overlay p { margin: 0; flex: 1 1 220px; }
 .segmented-wide .seg { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); text-align: center; }
 .segmented-wide .seg .icon { flex: none; }
